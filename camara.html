@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
-<title>Chroma Cam FX - Edición Negro y Destello Verde Esmeralda</title>
+<title>Chroma Cam FX - Edición Negro y Destello Verde Esmeralda (Aumentada)</title>
 <link rel="manifest" href="manifest.json">
 
 <!-- Librerías de Segmentación por IA (Google MediaPipe - Licencia Apache 2.0) -->
@@ -120,6 +120,16 @@ body::before {
     min-width: 280px;
     text-align: center; 
     outline: none; 
+    z-index: 1000000;
+}
+
+.badge-autocompletado {
+    font-size: 11px;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 4px 10px;
+    border-radius: 999px;
     z-index: 1000000;
 }
 
@@ -624,7 +634,8 @@ body::before {
 <div id="pantalla-inicio">
     <h2 style="color: #fff; margin-bottom: 5px;">Chroma Cam FX</h2>
     <p style="color: #10b981; font-size: 13px; margin-top: 0; font-weight: bold;">Chroma Studio FX - Edición Destello Verde Esmeralda</p>
-    <input type="email" id="input-email-usuario" class="input-login" placeholder="correo@gmail.com">
+    <div id="badge-correo-detectado" class="badge-autocompletado" style="display: none;">Correo detectado automáticamente</div>
+    <input type="email" id="input-email-usuario" class="input-login" placeholder="correo@gmail.com" autocomplete="email">
     <button id="btn-iniciar" type="button" onclick="verificarAccesoSuperusuario(event)">TOCA AQUÍ PARA INICIAR</button>
     <p id="mensaje-error"></p>
 </div>
@@ -706,7 +717,7 @@ body::before {
         <ul style="padding-left: 18px; margin-top: 5px; margin-bottom: 12px;">
             <li><strong>Lista de Selecciones:</strong> Muestra casillas de verificación para marcar múltiples imágenes o videos de tu galería guardada.</li>
             <li><strong>✅ OK, seleccionado(s):</strong> Proyecta e inserta simultáneamente en pantalla todas las capas marcadas en la lista.</li>
-            <li><strong>📂 Abrir Archivo:</strong> Abre el explorador local de tu dispositivo para cargar una imagen (PNG, JPG, GIF) o video (MP4) propio.</li>
+            <li><strong>📂 Abrir Archivo:</strong> Abre el explorador local de tu dispositivo para cargar una imagen (PNG, JPG, WEBP, GIF) o video (MP4) propio.</li>
             <li><strong>☑️ Add to list (Checkbox):</strong> Al abrir un archivo local estando activo, lo guarda permanentemente en el almacenamiento interno para que no se pierda al cerrar el navegador.</li>
             <li><strong>📥 Descargar Demo GitHub:</strong> Descarga y vincula de forma automática los efectos interactivos de demostración del servidor.</li>
             <li><strong>🗑️ Borrar seleccionados de la lista:</strong> Elimina de manera permanente de la memoria interna los elementos que tengas marcados con casilla.</li>
@@ -825,8 +836,9 @@ const SUPER_USUARIOS = [
     "2014joseline@gmail.com" 
 ];
 const CORREO_DEPURACION_INMEDIATA = "adr8617@gmail.com";
-const FECHA_ACTIVACION_TESTERS_MS = new Date(2026, 10, 30, 6, 0, 0, 0).getTime(); // 30 Nov 2026, 06:00:00 hora local
+const FECHA_ACTIVACION_TESTERS_MS = new Date(2026, 10, 30, 6, 0, 0, 0).getTime();
 const CLAVE_ACTUALIZACION_CONFIRMADA = "chroma_actualizacion_confirmada_v1";
+const CLAVE_ULTIMO_CORREO = "chroma_ultimo_correo";
 
 let esSuperUsuario = false;
 let correoActualUsuario = "";
@@ -851,6 +863,30 @@ const btnFinalizar3 = document.getElementById('btn-finalizar-3');
 const chkYaActualice = document.getElementById('chk-ya-actualice');
 
 let callbackDespuesDeVentanas = null;
+
+function autocompletarCorreoInicial() {
+    const inputEmail = document.getElementById('input-email-usuario');
+    const badge = document.getElementById('badge-correo-detectado');
+    if (!inputEmail) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const correoUrl = (params.get('email') || params.get('correo') || '').trim().toLowerCase();
+    const correoGuardado = (localStorage.getItem(CLAVE_ULTIMO_CORREO) || '').trim().toLowerCase();
+    const correoDetectado = correoUrl || correoGuardado;
+
+    if (correoDetectado && correoDetectado.includes('@')) {
+        inputEmail.value = correoDetectado;
+        if (badge) {
+            badge.innerText = `Cuenta detectada: ${correoDetectado}`;
+            badge.style.display = 'inline-block';
+        }
+    } else {
+        inputEmail.value = "";
+        if (badge) badge.style.display = 'none';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', autocompletarCorreoInicial);
 
 function mostrarVentanaPrueba(numero) {
     ventanaPrueba1.style.display = numero === 1 ? 'flex' : 'none';
@@ -1657,6 +1693,11 @@ function addChromaLayerExtra(sourceUrl, tipo) {
         layerDiv.appendChild(canvasExtra);
     }
 
+    layerDiv.addEventListener('dblclick', function(e) {
+        e.stopPropagation();
+        closeBtn.click();
+    });
+
     capaEfectoContainer.appendChild(layerDiv);
     selectLayer(layerDiv);
     makeInteractableLayer(layerDiv);
@@ -1903,6 +1944,7 @@ async function verificarAccesoSuperusuario(e) {
     }
     
     correoActualUsuario = emailIngresado;
+    localStorage.setItem(CLAVE_ULTIMO_CORREO, emailIngresado);
 
     mensajeError.innerText = "";
     await inicializarIndexedDB();
