@@ -31,19 +31,19 @@ html, body {
     overscroll-behavior: none;
 }
 
-/* Indicador visual con destello ORO al cargar */
+/* Indicador visual con destello COLOR ORO al cargar */
 body::before {
     content: "";
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    border: 6px solid #fbbf24;
+    border: 6px solid #f59e0b;
     z-index: 9999999;
     pointer-events: none;
     animation: desvanecerBordeOro 2.5s forwards;
 }
 @keyframes desvanecerBordeOro {
-    0% { opacity: 1; box-shadow: inset 0 0 22px #fbbf24; }
-    70% { opacity: 1; box-shadow: inset 0 0 12px #f59e0b; }
+    0% { opacity: 1; box-shadow: inset 0 0 20px #fbbf24; }
+    70% { opacity: 1; box-shadow: inset 0 0 10px #f59e0b; }
     100% { opacity: 0; box-shadow: inset 0 0 0px transparent; }
 }
 
@@ -58,7 +58,7 @@ body::before {
     align-items: center; 
 }
 
-/* Pantalla de inicio en NEGRO con DESTELLO ORO animado alrededor */
+/* Pantalla de inicio en NEGRO con DESTELLO COLOR ORO animado alrededor */
 #pantalla-inicio { 
     position: fixed; 
     top: 0; left: 0; 
@@ -72,24 +72,24 @@ body::before {
     padding: 20px; 
     box-sizing: border-box; 
     gap: 15px; 
-    box-shadow: inset 0 0 80px rgba(251, 191, 36, 0.55);
+    box-shadow: inset 0 0 80px rgba(245, 158, 11, 0.65);
     animation: pulsoDestelloOro 3s infinite alternate ease-in-out;
 }
 
 @keyframes pulsoDestelloOro {
     0% {
-        box-shadow: inset 0 0 30px rgba(245, 158, 11, 0.3), 0 0 15px rgba(251, 191, 36, 0.25);
+        box-shadow: inset 0 0 30px rgba(245, 158, 11, 0.35), 0 0 15px rgba(251, 191, 36, 0.25);
     }
     50% {
-        box-shadow: inset 0 0 90px rgba(251, 191, 36, 0.8), 0 0 38px rgba(251, 191, 36, 0.65);
+        box-shadow: inset 0 0 95px rgba(251, 191, 36, 0.85), 0 0 35px rgba(245, 158, 11, 0.65);
     }
     100% {
-        box-shadow: inset 0 0 30px rgba(245, 158, 11, 0.3), 0 0 15px rgba(251, 191, 36, 0.25);
+        box-shadow: inset 0 0 30px rgba(245, 158, 11, 0.35), 0 0 15px rgba(251, 191, 36, 0.25);
     }
 }
 
 #btn-iniciar { 
-    background-color: #fbbf24; 
+    background-color: #f59e0b; 
     color: #000; 
     font-weight: bold; 
     font-size: 16px; 
@@ -101,7 +101,7 @@ body::before {
     min-width: 280px;
     height: 54px;
     cursor: pointer; 
-    box-shadow: 0 0 22px rgba(251, 191, 36, 0.65); 
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.65); 
     display: flex;
     justify-content: center;
     align-items: center;
@@ -113,7 +113,7 @@ body::before {
     padding: 14px; 
     font-size: 16px; 
     border-radius: 10px; 
-    border: 1px solid #fbbf24; 
+    border: 1px solid #f59e0b; 
     background: #111; 
     color: #fff; 
     width: 280px; 
@@ -123,7 +123,7 @@ body::before {
     z-index: 1000000;
 }
 
-#mensaje-error { color: #fcd34d; text-align: center; max-width: 80%; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.6); padding: 5px; border-radius: 4px; }
+#mensaje-error { color: #fde68a; text-align: center; max-width: 80%; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.6); padding: 5px; border-radius: 4px; }
 
 /* Modal de 3 ventanas para Prueba Cerrada de 14 días y Actualización */
 #modal-prueba-cerrada {
@@ -140,13 +140,13 @@ body::before {
 
 .tarjeta-ventana-prueba {
     background: #141414;
-    border: 2px solid #fbbf24;
+    border: 2px solid #f59e0b;
     border-radius: 14px;
     max-width: 440px;
     width: 100%;
     padding: 22px;
     color: #fff;
-    box-shadow: 0 0 35px rgba(251, 191, 36, 0.35);
+    box-shadow: 0 0 35px rgba(245, 158, 11, 0.35);
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -176,8 +176,8 @@ body::before {
 }
 
 .caja-destacada-prueba {
-    background: rgba(251, 191, 36, 0.12);
-    border-left: 4px solid #fbbf24;
+    background: rgba(245, 158, 11, 0.14);
+    border-left: 4px solid #f59e0b;
     padding: 12px;
     border-radius: 8px;
     font-size: 13px;
@@ -200,7 +200,7 @@ body::before {
     text-decoration: none;
     border: 1px solid #fbbf24;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
 }
 
 .fila-checkbox-actualizado {
@@ -222,7 +222,7 @@ body::before {
     height: 18px;
     min-width: 18px;
     margin-top: 2px;
-    accent-color: #fbbf24;
+    accent-color: #f59e0b;
     cursor: pointer;
 }
 
@@ -251,25 +251,25 @@ body::before {
 }
 
 .btn-siguiente-ventana {
-    background: #fbbf24;
+    background: #f59e0b;
     color: #000000;
 }
 
 #modal-2fa { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); z-index: 20000; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
-#contenido-2fa { background: #1c1c1c; color: #fff; padding: 25px; border-radius: 12px; max-width: 400px; width: 100%; text-align: center; border: 1px solid #fbbf24; }
+#contenido-2fa { background: #1c1c1c; color: #fff; padding: 25px; border-radius: 12px; max-width: 400px; width: 100%; text-align: center; border: 1px solid #f59e0b; }
 #contenido-2fa h3 { color: #fbbf24; margin-top: 0; }
 .btn-2fa { padding: 10px 20px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; margin: 10px 5px; }
-#btn-aprobar-dispositivo { background: #fbbf24; color: #000; }
+#btn-aprobar-dispositivo { background: #f59e0b; color: #000; }
 #btn-rechazar-dispositivo { background: #dc3545; color: white; }
 
 #modal-terminos, #modal-ayuda { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
 #contenido-modal, #contenido-ayuda { background: #1c1c1c; color: #fff; padding: 25px; border-radius: 12px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; font-size: 13px; line-height: 1.5; border: 1px solid #444; }
 #contenido-ayuda h3 { margin-top: 0; color: #fbbf24; font-size: 18px; border-bottom: 1px solid #333; padding-bottom: 8px; }
-.btn-cerrar-modal { background: #fbbf24; color: #000; border: none; padding: 8px 16px; border-radius: 6px; margin-top: 15px; cursor: pointer; font-weight: bold; float: right; }
+.btn-cerrar-modal { background: #f59e0b; color: #000; border: none; padding: 8px 16px; border-radius: 6px; margin-top: 15px; cursor: pointer; font-weight: bold; float: right; }
 
 .caja-usuario-logueado {
-    background: rgba(251, 191, 36, 0.1);
-    border: 1px solid #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid #f59e0b;
     padding: 10px;
     border-radius: 8px;
     margin-bottom: 15px;
@@ -396,7 +396,7 @@ body::before {
     flex-direction: column; 
     gap: 12px; 
     z-index: 50000; 
-    border: 2px solid #fbbf24;
+    border: 2px solid #f59e0b;
 }
 
 #contenedor-lista-checkboxes {
@@ -422,7 +422,7 @@ body::before {
     border-radius: 4px;
 }
 .item-checkbox-label:hover { background: #222; }
-.item-checkbox-label input { accent-color: #fbbf24; width: 16px; height: 16px; cursor: pointer; }
+.item-checkbox-label input { accent-color: #f59e0b; width: 16px; height: 16px; cursor: pointer; }
 
 #input-archivo-oculto { display: none; }
 
@@ -435,7 +435,7 @@ body::before {
 
 #btn-abrir-archivo-solo {
     flex: 1;
-    background: #fbbf24;
+    background: #f59e0b;
     color: #000;
     border: none;
     padding: 10px;
@@ -460,7 +460,7 @@ body::before {
     white-space: nowrap;
 }
 .contenedor-checkbox-add input {
-    accent-color: #fbbf24;
+    accent-color: #f59e0b;
     width: 15px;
     height: 15px;
     cursor: pointer;
@@ -468,10 +468,10 @@ body::before {
 
 .btn-accion-menu { color: white; border: none; padding: 10px; border-radius: 8px; font-size: 13px; cursor: pointer; text-align: center; font-weight: bold; width: 100%; }
 #btn-abrir-seleccionados { background: #d97706; }
-#btn-descargar-demo { background: #fbbf24; color: #000; }
+#btn-descargar-demo { background: #f59e0b; color: #000; }
 #btn-borrar-item { background: #6c2222; }
 
-#aviso-premium { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(251, 191, 36, 0.95); color: #000; font-weight: bold; padding: 12px 24px; border-radius: 8px; font-size: 13px; z-index: 19999; display: none; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+#aviso-premium { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(245, 158, 11, 0.95); color: #000; font-weight: bold; padding: 12px 24px; border-radius: 8px; font-size: 13px; z-index: 19999; display: none; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
 
 #btn-color { 
     position: absolute !important; 
@@ -523,7 +523,7 @@ body::before {
     align-items: center;
     gap: 8px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.7);
-    border: 1px solid rgba(251, 191, 36, 0.5);
+    border: 1px solid rgba(245, 158, 11, 0.55);
 }
 #panel-sensibilidad label { font-size: 11px; white-space: nowrap; font-weight: bold; color: #fbbf24; }
 
@@ -544,7 +544,7 @@ body::before {
 
 #panel-sensibilidad input[type=range] { 
     width: 110px; 
-    accent-color: #fbbf24; 
+    accent-color: #f59e0b; 
     cursor: pointer;
 }
 
@@ -594,7 +594,7 @@ body::before {
     background: rgba(0, 0, 0, 0.85);
     padding: 4px 10px;
     border-radius: 12px;
-    border: 1px solid #fbbf24;
+    border: 1px solid #f59e0b;
     z-index: 30;
     align-items: center;
     gap: 6px;
@@ -615,7 +615,7 @@ body::before {
 }
 .slider-volumen-capa {
     width: 70px;
-    accent-color: #fbbf24;
+    accent-color: #f59e0b;
     cursor: pointer;
 }
 </style>
@@ -623,13 +623,13 @@ body::before {
 <body>
 <div id="pantalla-inicio">
     <h2 style="color: #fff; margin-bottom: 5px;">Chroma Cam FX v14</h2>
-    <p style="color: #fbbf24; font-size: 13px; margin-top: 0; font-weight: bold;">Chroma Studio FX v14 - Edición Destello Oro</p>
+    <p style="color: #fbbf24; font-size: 13px; margin-top: 0; font-weight: bold;">Chroma Studio FX - Edición Destello Oro</p>
     <input type="email" id="input-email-usuario" class="input-login" placeholder="correo@gmail.com">
     <button id="btn-iniciar" type="button" onclick="verificarAccesoSuperusuario(event)">TOCA AQUÍ PARA INICIAR</button>
     <p id="mensaje-error"></p>
 </div>
 
-<!-- Modal de 3 Ventanas (Ventana 1 previa solo con aviso de prueba cerrada de 14 días y Siguiente) -->
+<!-- Modal de 3 ventanas para Prueba Cerrada de 14 días y Actualización -->
 <div id="modal-prueba-cerrada">
     <!-- VENTANA 1: Pantalla previa exclusiva de aviso de prueba cerrada de 14 días -->
     <div id="ventana-prueba-1" class="tarjeta-ventana-prueba">
@@ -714,7 +714,7 @@ body::before {
 
         <div class="seccion-ayuda-titulo">🛠️ Botones Principales e Interfaz de Control</div>
         <ul style="padding-left: 18px; margin-top: 5px; margin-bottom: 10px;">
-            <li><strong>📷 Croma IA Cámara (Botón Oro):</strong> Activa el recorte por Inteligencia Artificial (Google MediaPipe) en la cámara principal de fondo. Recorta tu silueta humana en tiempo real y pinta el fondo de tu habitación con el color seleccionado para transparentarlo.</li>
+            <li><strong>📷 Croma IA Cámara (Botón Destello Oro):</strong> Activa el recorte por Inteligencia Artificial (Google MediaPipe) en la cámara principal de fondo. Recorta tu silueta humana en tiempo real y pinta el fondo de tu habitación con el color seleccionado para transparentarlo.</li>
             <li><strong>🎨 Selector de Croma (Botón Superior Derecho):</strong> Selecciona el color de filtro a transparentar en la app:
                 <ul>
                     <li><span style="color:#00ff00;">Verde</span> / <span style="color:#5555ff;">Azul</span> / <span style="color:#aaa;">Blanco</span> / <span style="color:#777;">Negro</span>: Transparenta ese tono en los videos/GIFs superpuestos y establece el color de fondo para el recorte de la Cámara IA.</li>
@@ -759,7 +759,7 @@ body::before {
     </div>
 
     <div id="selector-video-wrapper">
-        <h4 style="color: #fbbf24; margin: 0 0 5px 0; text-align: center; font-size: 15px;">📁 Selector de Efectos (v14)</h4>
+        <h4 style="color: #fbbf24; margin: 0 0 5px 0; text-align: center; font-size: 15px;">📁 Selector de Efectos</h4>
         <div id="contenedor-lista-checkboxes"></div>
         
         <button id="btn-abrir-seleccionados" class="btn-accion-menu">✅ OK, seleccionado(s)</button>
@@ -807,9 +807,7 @@ body::before {
 </div>
 
 <script>
-const VERSION_APP = 14;
-const CLAVE_BD_LOCALSTORAGE = `efectos_ar_db_v${VERSION_APP}`;
-
+const VERSION_APP = "v14";
 const SUPER_USUARIOS = [
     "adr8617@gmail.com",
     "la.burbuj@gmail.com",
@@ -958,7 +956,7 @@ function obtenerDispositivoId() {
 
 const MULTIMEDIA_DEFAULT = [{ nombre: "Efecto: Espíritu Espectral", archivo: "espiritu_espectral.mp4", tipo: "video" }];
 
-const DB_NAME = "ChromaCamDB_v14";
+const DB_NAME = "ChromaCamDB";
 const STORE_NAME = "archivosMultimedia";
 let dbLocal = null;
 
@@ -998,7 +996,7 @@ function obtenerArchivoDeDB(id) {
 }
 
 function obtenerBaseDatos() {
-    const guardado = localStorage.getItem(CLAVE_BD_LOCALSTORAGE);
+    const guardado = localStorage.getItem('efectos_ar_db_v14');
     if (guardado) {
         try { 
             const parsed = JSON.parse(guardado); 
@@ -1006,10 +1004,20 @@ function obtenerBaseDatos() {
         } 
         catch(e) { return MULTIMEDIA_DEFAULT; }
     }
+    const anterior = localStorage.getItem('efectos_ar_db_v13');
+    if (anterior) {
+        try {
+            const parsedPrev = JSON.parse(anterior);
+            if (Array.isArray(parsedPrev) && parsedPrev.length > 0) {
+                localStorage.setItem('efectos_ar_db_v14', JSON.stringify(parsedPrev));
+                return parsedPrev;
+            }
+        } catch(e) {}
+    }
     return MULTIMEDIA_DEFAULT;
 }
 
-function guardarBaseDatos(db) { localStorage.setItem(CLAVE_BD_LOCALSTORAGE, JSON.stringify(db)); }
+function guardarBaseDatos(db) { localStorage.setItem('efectos_ar_db_v14', JSON.stringify(db)); }
 let listaMultimedia = obtenerBaseDatos();
 
 const videoCamara = document.getElementById('video-camara');
@@ -1721,7 +1729,7 @@ function mostrarNotificacionFlotante(texto) {
     if (!notif) {
         notif = document.createElement('div');
         notif.id = 'notif-guardado-exitoso';
-        notif.style.cssText = "position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#fbbf24; color:#000; padding:12px 24px; border-radius:10px; z-index:999999; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5); font-size:14px; text-align:center;";
+        notif.style.cssText = "position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#f59e0b; color:#000; padding:12px 24px; border-radius:10px; z-index:999999; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5); font-size:14px; text-align:center;";
         document.body.appendChild(notif);
     }
     notif.innerText = texto;
