@@ -58,71 +58,6 @@ body::before {
     align-items: center; 
 }
 
-/* Ventana previa: Aviso de Prueba Cerrada de 14 días de Google Play */
-#ventana-prueba-14-dias {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100vw; height: 100vh;
-    background-color: #000000;
-    z-index: 1000001;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 24px;
-    box-sizing: border-box;
-    box-shadow: inset 0 0 80px rgba(16, 185, 129, 0.55);
-}
-
-#tarjeta-prueba-14-dias {
-    background: #121212;
-    color: #ffffff;
-    border: 1px solid #10b981;
-    border-radius: 14px;
-    max-width: 440px;
-    width: 100%;
-    padding: 24px 20px;
-    text-align: center;
-    box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
-}
-
-#tarjeta-prueba-14-dias h3 {
-    color: #10b981;
-    margin: 0 0 12px 0;
-    font-size: 18px;
-}
-
-#tarjeta-prueba-14-dias p {
-    font-size: 14px;
-    line-height: 1.5;
-    margin: 0 0 12px 0;
-    color: #f3f4f6;
-}
-
-.aviso-horario-testers {
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px dashed #10b981;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12.5px;
-    color: #a7f3d0;
-    margin: 12px 0 18px 0;
-    line-height: 1.45;
-}
-
-#btn-siguiente-prueba-14 {
-    background-color: #10b981;
-    color: #000000;
-    font-weight: bold;
-    font-size: 15px;
-    border: none;
-    border-radius: 10px;
-    width: 100%;
-    height: 48px;
-    cursor: pointer;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
-}
-
 /* Pantalla de inicio en NEGRO con DESTELLO VERDE ESMERALDA animado alrededor */
 #pantalla-inicio { 
     position: fixed; 
@@ -130,7 +65,7 @@ body::before {
     width: 100vw; height: 100vh; 
     background-color: #000000; 
     z-index: 999999; 
-    display: none; 
+    display: flex; 
     flex-direction: column; 
     justify-content: center; 
     align-items: center; 
@@ -139,20 +74,6 @@ body::before {
     gap: 15px; 
     box-shadow: inset 0 0 80px rgba(16, 185, 129, 0.6);
     animation: pulsoDestelloEsmeralda 3s infinite alternate ease-in-out;
-}
-
-.mensaje-funcionalidades-inicio {
-    color: #d1fae5;
-    font-size: 13px;
-    max-width: 340px;
-    text-align: center;
-    line-height: 1.45;
-    margin: 0;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.45);
-    padding: 10px 12px;
-    border-radius: 10px;
-    z-index: 1000000;
 }
 
 @keyframes pulsoDestelloEsmeralda {
@@ -203,6 +124,136 @@ body::before {
 }
 
 #mensaje-error { color: #6ee7b7; text-align: center; max-width: 80%; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.6); padding: 5px; border-radius: 4px; }
+
+/* Modal de 3 ventanas para Prueba Cerrada de 14 días y Actualización */
+#modal-prueba-cerrada {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 1000005;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.tarjeta-ventana-prueba {
+    background: #141414;
+    border: 2px solid #10b981;
+    border-radius: 14px;
+    max-width: 440px;
+    width: 100%;
+    padding: 22px;
+    color: #fff;
+    box-shadow: 0 0 35px rgba(16, 185, 129, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.indicador-paso-prueba {
+    font-size: 12px;
+    font-weight: bold;
+    color: #10b981;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.titulo-ventana-prueba {
+    margin: 0;
+    font-size: 19px;
+    color: #fff;
+    border-bottom: 1px solid #2b2b2b;
+    padding-bottom: 10px;
+}
+
+.texto-ventana-prueba {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #e5e7eb;
+    margin: 0;
+}
+
+.caja-destacada-prueba {
+    background: rgba(16, 185, 129, 0.12);
+    border-left: 4px solid #10b981;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #d1fae5;
+}
+
+.btn-actualizar-play {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #059669;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none;
+    border: 1px solid #34d399;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.fila-checkbox-actualizado {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #1f1f1f;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #f3f4f6;
+    cursor: pointer;
+}
+
+.fila-checkbox-actualizado input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    margin-top: 2px;
+    accent-color: #10b981;
+    cursor: pointer;
+}
+
+.barra-botones-ventana {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.btn-nav-ventana {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-regresar-ventana {
+    background: #27272a;
+    color: #ffffff;
+    border: 1px solid #52525b;
+}
+
+.btn-siguiente-ventana {
+    background: #10b981;
+    color: #000000;
+}
 
 #modal-2fa { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); z-index: 20000; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
 #contenido-2fa { background: #1c1c1c; color: #fff; padding: 25px; border-radius: 12px; max-width: 400px; width: 100%; text-align: center; border: 1px solid #10b981; }
@@ -570,25 +621,68 @@ body::before {
 </style>
 </head>
 <body>
-<div id="ventana-prueba-14-dias">
-    <div id="tarjeta-prueba-14-dias">
-        <h3>Aviso Oficial — Prueba Cerrada de 14 Días de Google Play</h3>
-        <p>Esta aplicación se encuentra en el proceso de <strong>prueba cerrada de 14 días</strong> exigido por Google Play.</p>
-        <p>Recuerda <strong>abrir la app diariamente</strong> y <strong>mantenerla instalada</strong> en tu dispositivo para que el ciclo oficial de evaluación avance correctamente.</p>
-        <div id="estado-acceso-ventana-14" class="aviso-horario-testers">
-            Para testers: la actualización estará disponible a partir de mañana a las 6:00 AM. Si ingresas con <strong>adr8617@gmail.com</strong>, puedes continuar de inmediato para depurar.
-        </div>
-        <button id="btn-siguiente-prueba-14" type="button" onclick="avanzarDesdeVentana14Dias()">Siguiente</button>
-    </div>
-</div>
-
 <div id="pantalla-inicio">
     <h2 style="color: #fff; margin-bottom: 5px;">Chroma Cam FX</h2>
     <p style="color: #10b981; font-size: 13px; margin-top: 0; font-weight: bold;">Chroma Studio FX - Edición Destello Verde Esmeralda</p>
-    <p class="mensaje-funcionalidades-inicio">Ingresa tu correo para entrar a todas las funcionalidades disponibles: cámara en vivo, capas MP4/GIF/imagen, filtros croma, sensibilidad, IA de cámara y grabación.</p>
     <input type="email" id="input-email-usuario" class="input-login" placeholder="correo@gmail.com">
     <button id="btn-iniciar" type="button" onclick="verificarAccesoSuperusuario(event)">TOCA AQUÍ PARA INICIAR</button>
     <p id="mensaje-error"></p>
+</div>
+
+<!-- Modal de 3 Ventanas (Ventana 1 previa solo con aviso de prueba cerrada de 14 días y Siguiente) -->
+<div id="modal-prueba-cerrada">
+    <!-- VENTANA 1: Pantalla previa exclusiva de aviso de prueba cerrada de 14 días -->
+    <div id="ventana-prueba-1" class="tarjeta-ventana-prueba">
+        <div class="indicador-paso-prueba">Ventana 1 de 3 • Aviso de Prueba Cerrada</div>
+        <h3 class="titulo-ventana-prueba">Aviso: Prueba Cerrada de 14 Días en Google Play</h3>
+        <p class="texto-ventana-prueba">
+            Esta aplicación se encuentra en el ciclo oficial de <strong>prueba cerrada de 14 días</strong> de Google Play.
+        </p>
+        <div class="caja-destacada-prueba">
+            Para que Google Play contabilice correctamente el ciclo oficial y habilite la versión pública, es indispensable que <strong>abras la app diariamente</strong> y la <strong>mantengas instalada</strong> durante todo el periodo de prueba.
+        </div>
+        <div class="barra-botones-ventana">
+            <button type="button" id="btn-sig-1" class="btn-nav-ventana btn-siguiente-ventana">Siguiente →</button>
+        </div>
+    </div>
+
+    <!-- VENTANA 2: Detalles del ciclo de prueba y participación diaria -->
+    <div id="ventana-prueba-2" class="tarjeta-ventana-prueba" style="display: none;">
+        <div class="indicador-paso-prueba">Ventana 2 de 3 • Seguimiento del Ciclo</div>
+        <h3 class="titulo-ventana-prueba">¿Cómo funciona el ciclo de 14 días?</h3>
+        <p class="texto-ventana-prueba">
+            Durante estos 14 días, la constancia de los testers es clave para validar estabilidad, rendimiento y experiencia en dispositivos reales.
+        </p>
+        <div class="caja-destacada-prueba">
+            • No desinstales la aplicación hasta concluir el ciclo.<br>
+            • Ábrela cada día e interactúa con sus funciones.<br>
+            • Si hay una nueva versión disponible, actualízala desde Google Play.
+        </div>
+        <div class="barra-botones-ventana">
+            <button type="button" id="btn-reg-2" class="btn-nav-ventana btn-regresar-ventana">← Regresar</button>
+            <button type="button" id="btn-sig-2" class="btn-nav-ventana btn-siguiente-ventana">Siguiente →</button>
+        </div>
+    </div>
+
+    <!-- VENTANA 3: Botón para actualizar app y casilla de verificación para no mostrar más -->
+    <div id="ventana-prueba-3" class="tarjeta-ventana-prueba" style="display: none;">
+        <div class="indicador-paso-prueba">Ventana 3 de 3 • Actualización y Confirmación</div>
+        <h3 class="titulo-ventana-prueba">Actualiza la Aplicación en Google Play</h3>
+        <p class="texto-ventana-prueba">
+            Usa el siguiente enlace para verificar o instalar la actualización más reciente desde el canal de pruebas de Google Play:
+        </p>
+        <a id="btn-actualizar-google-play" class="btn-actualizar-play" href="https://play.google.com/apps/testing/com.adr8617.chromacamfx" target="_blank" rel="noopener noreferrer">
+            ⬆️ Actualizar app en Google Play
+        </a>
+        <label class="fila-checkbox-actualizado" for="chk-ya-actualice">
+            <input type="checkbox" id="chk-ya-actualice">
+            <span>Confirmo y atestiguo que ya actualicé la app; no volver a mostrar estas ventanas de aviso.</span>
+        </label>
+        <div class="barra-botones-ventana">
+            <button type="button" id="btn-reg-3" class="btn-nav-ventana btn-regresar-ventana">← Regresar</button>
+            <button type="button" id="btn-finalizar-3" class="btn-nav-ventana btn-siguiente-ventana">Continuar ✓</button>
+        </div>
+    </div>
 </div>
 
 <div id="modal-2fa">
@@ -641,7 +735,7 @@ body::before {
 
 <div id="modal-terminos">
     <div id="contenido-modal">
-        <h3>📄 Términos y Privacidad</h3>
+        <h3>📄 Términos, Condiciones y Privacidad</h3>
         <p>Procesamiento 100% local en tu dispositivo con Google MediaPipe.</p>
         <button id="btn-cerrar-terminos" class="btn-cerrar-modal">Entendido</button>
     </div>
@@ -730,6 +824,10 @@ const SUPER_USUARIOS = [
     "dobreirina53@gmail.com", 
     "2014joseline@gmail.com" 
 ];
+const CORREO_DEPURACION_INMEDIATA = "adr8617@gmail.com";
+const FECHA_ACTIVACION_TESTERS_MS = new Date(2026, 10, 30, 6, 0, 0, 0).getTime(); // 30 Nov 2026, 06:00:00 hora local
+const CLAVE_ACTUALIZACION_CONFIRMADA = "chroma_actualizacion_confirmada_v1";
+
 let esSuperUsuario = false;
 let correoActualUsuario = "";
 let audioContextGlobal = null;
@@ -741,32 +839,78 @@ let trackCamaraActual = null;
 let zoomCamaraSoportadoNativo = false;
 let minZoomCamara = 1, maxZoomCamara = 1, zoomCamaraActual = 1;
 
-function esCorreoDepuracionInmediata(email) {
-    return (email || "").trim().toLowerCase() === "adr8617@gmail.com";
+const modalPruebaCerrada = document.getElementById('modal-prueba-cerrada');
+const ventanaPrueba1 = document.getElementById('ventana-prueba-1');
+const ventanaPrueba2 = document.getElementById('ventana-prueba-2');
+const ventanaPrueba3 = document.getElementById('ventana-prueba-3');
+const btnSig1 = document.getElementById('btn-sig-1');
+const btnReg2 = document.getElementById('btn-reg-2');
+const btnSig2 = document.getElementById('btn-sig-2');
+const btnReg3 = document.getElementById('btn-reg-3');
+const btnFinalizar3 = document.getElementById('btn-finalizar-3');
+const chkYaActualice = document.getElementById('chk-ya-actualice');
+
+let callbackDespuesDeVentanas = null;
+
+function mostrarVentanaPrueba(numero) {
+    ventanaPrueba1.style.display = numero === 1 ? 'flex' : 'none';
+    ventanaPrueba2.style.display = numero === 2 ? 'flex' : 'none';
+    ventanaPrueba3.style.display = numero === 3 ? 'flex' : 'none';
 }
 
-function esVentanaHabilitadaParaTesters(ahora = new Date()) {
-    // Disponible para testers a partir de mañana 30 de noviembre de 2026 a las 06:00 AM
-    const aperturaTesters = new Date(2026, 10, 30, 6, 0, 0, 0);
-    return ahora >= aperturaTesters;
-}
-
-function avanzarDesdeVentana14Dias() {
-    const emailInput = document.getElementById('input-email-usuario');
-    const correoEscrito = emailInput ? emailInput.value.trim().toLowerCase() : "";
-    const correoGuardado = (localStorage.getItem('chroma_ultimo_correo') || "").trim().toLowerCase();
-    const correoActivo = correoEscrito || correoGuardado;
-
-    if (esCorreoDepuracionInmediata(correoActivo) || esVentanaHabilitadaParaTesters()) {
-        document.getElementById('ventana-prueba-14-dias').style.display = 'none';
-        document.getElementById('pantalla-inicio').style.display = 'flex';
-    } else {
-        const estadoBox = document.getElementById('estado-acceso-ventana-14');
-        if (estadoBox) {
-            estadoBox.innerHTML = "⏳ <strong>Actualización programada para testers:</strong> disponible a partir de mañana a las 6:00 AM. Si eres el desarrollador, escribe <strong>adr8617@gmail.com</strong> en el correo o presiona <strong>Siguiente</strong> tras ingresarlo.";
-        }
+function debeMostrarVentanasPrueba(email) {
+    const emailLimpio = (email || "").trim().toLowerCase();
+    if (emailLimpio === CORREO_DEPURACION_INMEDIATA) {
+        return true;
     }
+    const yaConfirmo = localStorage.getItem(CLAVE_ACTUALIZACION_CONFIRMADA) === "true";
+    if (yaConfirmo) {
+        return false;
+    }
+    return Date.now() >= FECHA_ACTIVACION_TESTERS_MS;
 }
+
+function abrirFlujoTresVentanas(email, alTerminar) {
+    callbackDespuesDeVentanas = alTerminar;
+    chkYaActualice.checked = localStorage.getItem(CLAVE_ACTUALIZACION_CONFIRMADA) === "true";
+    mostrarVentanaPrueba(1);
+    modalPruebaCerrada.style.display = 'flex';
+}
+
+btnSig1.addEventListener('click', (e) => {
+    e.stopPropagation();
+    mostrarVentanaPrueba(2);
+});
+
+btnReg2.addEventListener('click', (e) => {
+    e.stopPropagation();
+    mostrarVentanaPrueba(1);
+});
+
+btnSig2.addEventListener('click', (e) => {
+    e.stopPropagation();
+    mostrarVentanaPrueba(3);
+});
+
+btnReg3.addEventListener('click', (e) => {
+    e.stopPropagation();
+    mostrarVentanaPrueba(2);
+});
+
+btnFinalizar3.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (chkYaActualice.checked) {
+        localStorage.setItem(CLAVE_ACTUALIZACION_CONFIRMADA, "true");
+    } else {
+        localStorage.removeItem(CLAVE_ACTUALIZACION_CONFIRMADA);
+    }
+    modalPruebaCerrada.style.display = 'none';
+    if (typeof callbackDespuesDeVentanas === 'function') {
+        const fn = callbackDespuesDeVentanas;
+        callbackDespuesDeVentanas = null;
+        fn();
+    }
+});
 
 function activarPantallaCompletaInmersiva() {
     const elem = document.documentElement;
@@ -1709,27 +1853,7 @@ opcionesColor.forEach(opcion => {
     });
 });
 
-async function verificarAccesoSuperusuario(e) {
-    if (e) { e.stopPropagation(); e.preventDefault(); }
-    
-    const emailIngresado = inputEmailUsuario.value.trim().toLowerCase();
-    
-    if (!emailIngresado) {
-        mensajeError.innerText = "Por favor ingresa tu correo electrónico.";
-        return;
-    }
-
-    if (!esCorreoDepuracionInmediata(emailIngresado) && !esVentanaHabilitadaParaTesters()) {
-        mensajeError.innerText = "La actualización para testers se habilita mañana a partir de las 6:00 AM.";
-        return;
-    }
-    
-    correoActualUsuario = emailIngresado;
-    localStorage.setItem('chroma_ultimo_correo', emailIngresado);
-
-    mensajeError.innerText = "";
-    await inicializarIndexedDB();
-    pantallaInicio.style.display = 'none';
+function continuarFlujoAccesoDespuesDeVentanas(emailIngresado) {
     panelControles.style.display = 'flex';
     document.getElementById('panel-controles-izq').style.display = 'flex';
     btnColor.style.display = 'flex';
@@ -1765,6 +1889,31 @@ async function verificarAccesoSuperusuario(e) {
     } else {
         esSuperUsuario = false;
         lanzarAppDespuesDeInicio();
+    }
+}
+
+async function verificarAccesoSuperusuario(e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    
+    const emailIngresado = inputEmailUsuario.value.trim().toLowerCase();
+    
+    if (!emailIngresado) {
+        mensajeError.innerText = "Por favor ingresa tu correo electrónico.";
+        return;
+    }
+    
+    correoActualUsuario = emailIngresado;
+
+    mensajeError.innerText = "";
+    await inicializarIndexedDB();
+    pantallaInicio.style.display = 'none';
+
+    if (debeMostrarVentanasPrueba(emailIngresado)) {
+        abrirFlujoTresVentanas(emailIngresado, () => {
+            continuarFlujoAccesoDespuesDeVentanas(emailIngresado);
+        });
+    } else {
+        continuarFlujoAccesoDespuesDeVentanas(emailIngresado);
     }
 }
 
