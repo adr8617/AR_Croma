@@ -2,520 +2,1831 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Chroma Cam FX</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
+<title>Chroma Cam FX - Edición Negro y Destello Verde Esmeralda</title>
+<link rel="manifest" href="manifest.json">
 
+<!-- Librerías de Segmentación por IA (Google MediaPipe - Licencia Apache 2.0) -->
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
 
 <style>
 * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
     -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    background-color: #051811;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #fff;
+html, body { 
+    margin: 0; 
+    padding: 0; 
+    background-color: #000; 
+    width: 100vw; 
+    height: 100vh; 
+    overflow: hidden; 
+    font-family: sans-serif; 
+    -webkit-touch-callout: none;
+    user-select: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overscroll-behavior: none;
 }
 
-/* PANTALLA 1: AVISO, GOOGLE PLAY, CASILLA Y BOTÓN SIGUIENTE */
-#pantalla-aviso {
+/* Indicador visual con destello VERDE ESMERALDA al cargar */
+body::before {
+    content: "";
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: linear-gradient(180deg, #072419 0%, #030d09 100%);
-    z-index: 1000000;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border: 6px solid #10b981;
+    z-index: 9999999;
+    pointer-events: none;
+    animation: desvanecerBordeEsmeralda 2.5s forwards;
+}
+@keyframes desvanecerBordeEsmeralda {
+    0% { opacity: 1; box-shadow: inset 0 0 20px #10b981; }
+    70% { opacity: 1; box-shadow: inset 0 0 10px #10b981; }
+    100% { opacity: 0; box-shadow: inset 0 0 0px transparent; }
+}
+
+#contenedor-principal { 
+    position: absolute; 
+    top: 0; left: 0;
+    width: 100vw; height: 100vh; 
+    overflow: hidden; 
+    background: #000; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+}
+
+/* Ventana previa: Aviso de Prueba Cerrada de 14 días de Google Play */
+#ventana-prueba-14-dias {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background-color: #000000;
+    z-index: 1000001;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 20px 18px;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+    box-shadow: inset 0 0 80px rgba(16, 185, 129, 0.55);
 }
 
-.encabezado-paso {
-    text-align: center;
-}
-
-.encabezado-paso h1 {
-    font-size: 24px;
+#tarjeta-prueba-14-dias {
+    background: #121212;
     color: #ffffff;
-    margin-bottom: 4px;
-}
-
-.encabezado-paso p {
-    font-size: 13px;
-    color: #6ee7b7;
-}
-
-.tarjeta-aviso {
-    background: rgba(11, 46, 33, 0.72);
-    border: 1px solid rgba(110, 231, 183, 0.35);
+    border: 1px solid #10b981;
     border-radius: 14px;
-    padding: 14px;
-    overflow-y: auto;
-    max-height: 44vh;
-    font-size: 13px;
+    max-width: 440px;
+    width: 100%;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
+}
+
+#tarjeta-prueba-14-dias h3 {
+    color: #10b981;
+    margin: 0 0 12px 0;
+    font-size: 18px;
+}
+
+#tarjeta-prueba-14-dias p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 0 12px 0;
+    color: #f3f4f6;
+}
+
+.aviso-horario-testers {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px dashed #10b981;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #a7f3d0;
+    margin: 12px 0 18px 0;
     line-height: 1.45;
 }
 
-.tarjeta-aviso h2 {
+#btn-siguiente-prueba-14 {
+    background-color: #10b981;
+    color: #000000;
+    font-weight: bold;
     font-size: 15px;
-    color: #a7f3d0;
-    margin-bottom: 8px;
+    border: none;
+    border-radius: 10px;
+    width: 100%;
+    height: 48px;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
 }
 
-.tarjeta-aviso p {
-    margin-bottom: 10px;
-    color: #ecfdf5;
+/* Pantalla de inicio en NEGRO con DESTELLO VERDE ESMERALDA animado alrededor */
+#pantalla-inicio { 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100vw; height: 100vh; 
+    background-color: #000000; 
+    z-index: 999999; 
+    display: none; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    padding: 20px; 
+    box-sizing: border-box; 
+    gap: 15px; 
+    box-shadow: inset 0 0 80px rgba(16, 185, 129, 0.6);
+    animation: pulsoDestelloEsmeralda 3s infinite alternate ease-in-out;
 }
 
-.bloque-play {
+.mensaje-funcionalidades-inicio {
+    color: #d1fae5;
+    font-size: 13px;
+    max-width: 340px;
+    text-align: center;
+    line-height: 1.45;
+    margin: 0;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    padding: 10px 12px;
+    border-radius: 10px;
+    z-index: 1000000;
+}
+
+@keyframes pulsoDestelloEsmeralda {
+    0% {
+        box-shadow: inset 0 0 30px rgba(16, 185, 129, 0.3), 0 0 15px rgba(16, 185, 129, 0.2);
+    }
+    50% {
+        box-shadow: inset 0 0 90px rgba(16, 185, 129, 0.8), 0 0 35px rgba(16, 185, 129, 0.6);
+    }
+    100% {
+        box-shadow: inset 0 0 30px rgba(16, 185, 129, 0.3), 0 0 15px rgba(16, 185, 129, 0.2);
+    }
+}
+
+#btn-iniciar { 
+    background-color: #10b981; 
+    color: #000; 
+    font-weight: bold; 
+    font-size: 16px; 
+    border: none;
+    padding: 0;
+    border-radius: 10px; 
+    text-align: center; 
+    width: 280px; 
+    min-width: 280px;
+    height: 54px;
+    cursor: pointer; 
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    outline: none;
+    z-index: 1000000;
+}
+
+.input-login { 
+    padding: 14px; 
+    font-size: 16px; 
+    border-radius: 10px; 
+    border: 1px solid #10b981; 
+    background: #111; 
+    color: #fff; 
+    width: 280px; 
+    min-width: 280px;
+    text-align: center; 
+    outline: none; 
+    z-index: 1000000;
+}
+
+#mensaje-error { color: #6ee7b7; text-align: center; max-width: 80%; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.6); padding: 5px; border-radius: 4px; }
+
+#modal-2fa { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); z-index: 20000; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+#contenido-2fa { background: #1c1c1c; color: #fff; padding: 25px; border-radius: 12px; max-width: 400px; width: 100%; text-align: center; border: 1px solid #10b981; }
+#contenido-2fa h3 { color: #10b981; margin-top: 0; }
+.btn-2fa { padding: 10px 20px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; margin: 10px 5px; }
+#btn-aprobar-dispositivo { background: #10b981; color: #000; }
+#btn-rechazar-dispositivo { background: #dc3545; color: white; }
+
+#modal-terminos, #modal-ayuda { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+#contenido-modal, #contenido-ayuda { background: #1c1c1c; color: #fff; padding: 25px; border-radius: 12px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; font-size: 13px; line-height: 1.5; border: 1px solid #444; }
+#contenido-ayuda h3 { margin-top: 0; color: #10b981; font-size: 18px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+.btn-cerrar-modal { background: #10b981; color: #000; border: none; padding: 8px 16px; border-radius: 6px; margin-top: 15px; cursor: pointer; font-weight: bold; float: right; }
+
+.caja-usuario-logueado {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid #10b981;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+.caja-usuario-logueado strong {
+    color: #10b981;
+}
+
+.seccion-ayuda-titulo {
+    color: #10b981;
+    font-weight: bold;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-size: 14px;
+    border-bottom: 1px dashed #333;
+    padding-bottom: 3px;
+}
+
+#panel-controles-izq {
+    position: absolute;
+    top: 6px; left: 6px;
+    z-index: 15000;
+    display: flex;
+    gap: 3px;
+    align-items: center;
+}
+
+#panel-controles { 
+    position: absolute; 
+    top: 6px; left: 120px; right: 46px; 
+    z-index: 15000; 
+    display: flex; 
+    gap: 3px; 
+    align-items: center; 
+    flex-wrap: nowrap; 
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+#panel-controles::-webkit-scrollbar { display: none; }
+
+.btn-flotante { 
+    width: 33px !important; 
+    height: 33px !important; 
+    min-width: 33px !important;
+    min-height: 33px !important;
+    max-width: 33px !important;
+    max-height: 33px !important;
+    border-radius: 50% !important; 
+    background-color: rgba(0, 0, 0, 0.75) !important; 
+    border: 1.5px solid #fff !important; 
+    cursor: pointer; 
+    display: flex !important; 
+    justify-content: center !important; 
+    align-items: center !important; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5); 
+    position: relative !important; 
+    flex-shrink: 0 !important; 
+    flex-grow: 0 !important;
+}
+.btn-flotante:active { background-color: rgba(0, 0, 0, 0.9) !important; }
+
+#btn-menu-circular::after { content: "⚙️"; font-size: 13px; }
+#btn-cambiar-camara::after { content: "🔄"; font-size: 13px; }
+#btn-centrar-imagen::after { content: "🎯"; font-size: 13px; }
+
+#btn-camara-ia { 
+    background: linear-gradient(135deg, #10b981 0%, #059669 50%, #111111 100%) !important; 
+    border: 1.5px solid #ffffff !important; 
+    opacity: 0.6;
+}
+#btn-camara-ia.activo { 
+    opacity: 1; 
+    box-shadow: 0 0 10px #10b981;
+    border-color: #10b981 !important;
+}
+#btn-camara-ia::after { content: "📷"; font-size: 12px; }
+
+#btn-toggle-interfaz::after { content: "👁️"; font-size: 13px; }
+#btn-toggle-interfaz.oculto::after { content: "🐒"; font-size: 13px; }
+#btn-toggle-interfaz {
+    background-color: rgba(0, 0, 0, 0.75) !important;
+    border: 1.5px solid #fff !important;
+}
+
+#btn-ayuda::after { content: "❓"; font-size: 13px; }
+#btn-terminos::after { content: "📄"; font-size: 13px; }
+
+#btn-grabar { 
+    width: 33px !important; 
+    height: 33px !important; 
+    min-width: 33px !important;
+    min-height: 33px !important;
+    max-width: 33px !important;
+    max-height: 33px !important;
+    border-radius: 50% !important; 
+    background-color: rgba(255, 0, 0, 0.8) !important; 
+    border: 1.5px solid #fff !important; 
+    cursor: pointer; 
+    display: flex !important; 
+    justify-content: center !important; 
+    align-items: center !important; 
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+#btn-grabar::after { content: "🔴"; font-size: 11px; }
+#btn-grabar.grabando { background-color: rgba(255, 0, 0, 0.95) !important; border-radius: 8px !important; animation: parpadeo 1s infinite; }
+#btn-grabar.grabando::after { content: "⏹️"; font-size: 10px; }
+@keyframes parpadeo { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+#selector-video-wrapper { 
+    display: none; 
+    position: fixed; 
+    top: 50%; left: 50%; 
+    transform: translate(-50%, -50%); 
+    width: 90%;
+    max-width: 360px;
+    background: rgba(20, 20, 20, 0.98); 
+    padding: 20px; 
+    border-radius: 14px; 
+    box-shadow: 0 10px 40px rgba(0,0,0,0.9); 
+    flex-direction: column; 
+    gap: 12px; 
+    z-index: 50000; 
+    border: 2px solid #10b981;
+}
+
+#contenedor-lista-checkboxes {
+    max-height: 160px;
+    overflow-y: auto;
+    background: #111;
+    border: 1px solid #555;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.item-checkbox-label {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 12px;
-    padding: 10px 12px;
-    margin-top: 10px;
+    gap: 8px;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+}
+.item-checkbox-label:hover { background: #222; }
+.item-checkbox-label input { accent-color: #10b981; width: 16px; height: 16px; cursor: pointer; }
+
+#input-archivo-oculto { display: none; }
+
+.contenedor-fila-abrir {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
 }
 
-.bloque-play-texto {
+#btn-abrir-archivo-solo {
+    flex: 1;
+    background: #10b981;
+    color: #000;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+    font-weight: bold;
+}
+
+.contenedor-checkbox-add {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #1e1e1e;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #555;
+    color: #fff;
     font-size: 12px;
-    color: #d1fae5;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.contenedor-checkbox-add input {
+    accent-color: #10b981;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
 }
 
-#btn-google-play {
-    display: inline-flex;
+.btn-accion-menu { color: white; border: none; padding: 10px; border-radius: 8px; font-size: 13px; cursor: pointer; text-align: center; font-weight: bold; width: 100%; }
+#btn-abrir-seleccionados { background: #059669; }
+#btn-descargar-demo { background: #10b981; color: #000; }
+#btn-borrar-item { background: #6c2222; }
+
+#aviso-premium { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(16, 185, 129, 0.95); color: #000; font-weight: bold; padding: 12px 24px; border-radius: 8px; font-size: 13px; z-index: 19999; display: none; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+
+#btn-color { 
+    position: absolute !important; 
+    top: 6px !important; right: 6px !important; 
+    width: 33px !important; height: 33px !important; 
+    min-width: 33px !important; min-height: 33px !important;
+    max-width: 33px !important; max-height: 33px !important;
+    border-radius: 50% !important; 
+    cursor: pointer; 
+    z-index: 15002; 
+    border: 2px solid #ffffff !important; 
+    display: flex !important; 
+    justify-content: center !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+}
+
+#btn-color.croma-verde { background-color: #00ff00 !important; }
+#btn-color.croma-azul { background-color: #0000ff !important; }
+#btn-color.croma-blanco { background-color: #ffffff !important; }
+#btn-color.croma-negro { background-color: #111111 !important; }
+#btn-color.croma-transparente { background-color: #333333 !important; }
+
+#menu-colores { 
+    display: none; 
+    position: absolute; 
+    top: 45px; right: 6px; 
+    background: rgba(0,0,0,0.95); 
+    padding: 10px; 
+    border-radius: 8px; 
+    z-index: 15003; 
+    flex-direction: column; 
+    gap: 10px; 
+    border: 1px solid #444;
+}
+.opcion-color { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff; }
+
+#panel-sensibilidad {
+    position: fixed;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 15000;
+    background: rgba(0, 0, 0, 0.88);
+    padding: 8px 16px;
+    border-radius: 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+}
+#panel-sensibilidad label { font-size: 11px; white-space: nowrap; font-weight: bold; color: #10b981; }
+
+.contenedor-slider-escala {
+    display: flex;
     align-items: center;
     gap: 6px;
-    background: #10b981;
-    color: #04130d;
+}
+
+.simbolo-indicador {
+    font-size: 14px;
     font-weight: bold;
-    font-size: 13px;
-    padding: 9px 12px;
-    border-radius: 9px;
-    text-decoration: none;
-    white-space: nowrap;
-    border: none;
+    color: #10b981;
+    user-select: none;
+    width: 14px;
+    text-align: center;
+}
+
+#panel-sensibilidad input[type=range] { 
+    width: 110px; 
+    accent-color: #10b981; 
     cursor: pointer;
 }
 
-.fila-verificacion {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 10px;
-    padding: 11px 12px;
-    margin-top: 10px;
-    cursor: pointer;
-}
+#video-camara { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 1; background-color: #000; transform-origin: center center; }
+#canvas-camara-ia { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 2; display: none; transform-origin: center center; }
+#video-multimedia, #imagen-fuente-oculta { display: none; }
 
-#check-confirmacion {
-    width: 20px;
-    height: 20px;
-    accent-color: #10b981;
-    cursor: pointer;
-    flex-shrink: 0;
-}
+#capa-efecto-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 10; pointer-events: none; }
+#canvas-overlay { width: 100vw; height: 100vh; max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: auto; touch-action: none; }
 
-.fila-verificacion label {
-    font-size: 13px;
-    color: #ffffff;
-    cursor: pointer;
-    line-height: 1.3;
+.chroma-layer-extra {
+    position: absolute;
+    top: 120px; left: 80px;
+    z-index: 11;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+    pointer-events: auto;
+    border: 2px transparent dashed;
+    width: 380px;
 }
+.chroma-layer-extra.selected { border-color: #10b981; }
+.chroma-layer-extra canvas, .chroma-layer-extra video { display: block; width: 100%; height: auto; }
 
-#btn-siguiente {
-    width: 100%;
-    padding: 14px;
+.btn-close-layer {
+    display: none;
+    position: absolute;
+    top: -15px; right: -15px;
+    width: 30px; height: 30px;
+    background-color: #ff3333;
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    z-index: 25;
+}
+.chroma-layer-extra.selected .btn-close-layer { display: block; }
+
+.controles-volumen-capa {
+    display: none;
+    position: absolute;
+    bottom: -38px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.85);
+    padding: 4px 10px;
     border-radius: 12px;
-    border: none;
-    font-size: 16px;
-    font-weight: bold;
-    background: #10b981;
-    color: #03120c;
-    cursor: pointer;
-    margin-top: 10px;
-    opacity: 0.45;
-    transition: opacity 0.2s, transform 0.1s;
+    border: 1px solid #10b981;
+    z-index: 30;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.4s ease;
+    opacity: 0;
 }
-
-#btn-siguiente.habilitado {
+.chroma-layer-extra.selected .controles-volumen-capa.visible {
+    display: flex;
     opacity: 1;
 }
-
-#btn-siguiente.habilitado:active {
-    transform: scale(0.98);
-}
-
-#aviso-checkbox {
-    color: #fca5a5;
-    font-size: 12px;
-    text-align: center;
-    min-height: 18px;
-    margin-top: 6px;
-}
-
-/* PANTALLA 2: MENÚ DE INICIO */
-#pantalla-inicio {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: linear-gradient(180deg, #062117 0%, #020a07 100%);
-    z-index: 999999;
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    gap: 14px;
-}
-
-#pantalla-inicio h2 {
-    color: #ffffff;
-    font-size: 26px;
-}
-
-#pantalla-inicio .subtitulo {
-    color: #6ee7b7;
-    font-size: 13px;
-    margin-bottom: 6px;
-}
-
-.input-login {
-    width: 100%;
-    max-width: 320px;
-    padding: 12px 14px;
-    font-size: 15px;
-    border-radius: 10px;
-    border: 1px solid #374151;
-    background: #f3f4f6;
-    color: #111827;
-    text-align: center;
-    font-weight: 600;
-}
-
-#btn-iniciar {
-    width: 100%;
-    max-width: 320px;
-    padding: 15px 24px;
-    border-radius: 10px;
+.btn-mute-capa {
+    background: none;
     border: none;
-    background-color: #10b981;
-    color: #ffffff;
-    font-weight: bold;
-    font-size: 16px;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
-}
-
-#btn-volver-aviso {
-    background: transparent;
-    color: #a7f3d0;
-    border: 1px solid rgba(167, 243, 208, 0.35);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-#mensaje-error {
-    color: #fca5a5;
-    font-size: 13px;
-    text-align: center;
-    max-width: 320px;
-}
-
-/* VISOR DE CÁMARA Y CONTROLES */
-#contenedor-principal {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    background: #000;
-}
-
-#video-camara {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 1;
-}
-
-#canvas-camara-ia {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 2;
-    display: none;
-}
-
-#layers-wrapper {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10;
-    pointer-events: none;
-}
-
-#panel-controles {
-    position: fixed;
-    top: 16px;
-    left: 14px;
-    z-index: 15000;
-    display: none;
-    gap: 8px;
-    align-items: center;
-}
-
-.btn-flotante {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.65);
-    border: 1.5px solid #fff;
     color: #fff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 16px;
+    font-size: 13px;
     cursor: pointer;
+    padding: 0;
 }
-
-#btn-color {
-    position: fixed;
-    top: 16px;
-    right: 14px;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background-color: #00ff00;
-    border: 2px solid #fff;
-    z-index: 15001;
-    display: none;
+.slider-volumen-capa {
+    width: 70px;
+    accent-color: #10b981;
     cursor: pointer;
-}
-
-#menu-colores {
-    position: fixed;
-    top: 54px;
-    right: 14px;
-    background: rgba(0, 0, 0, 0.9);
-    padding: 8px;
-    border-radius: 10px;
-    display: none;
-    flex-direction: column;
-    gap: 8px;
-    z-index: 15002;
-}
-
-.opcion-color {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-#input-archivo-oculto {
-    display: none;
 }
 </style>
 </head>
 <body>
-
-  <!-- PANTALLA 1: INDEPENDIENTE DEL MENÚ DE INICIO -->
-  <section id="pantalla-aviso">
-    <div class="encabezado-paso">
-      <h1>Chroma Cam FX</h1>
-      <p>Chroma Studio FX - Edición Destello Verde Esmeralda</p>
+<div id="ventana-prueba-14-dias">
+    <div id="tarjeta-prueba-14-dias">
+        <h3>Aviso Oficial — Prueba Cerrada de 14 Días de Google Play</h3>
+        <p>Esta aplicación se encuentra en el proceso de <strong>prueba cerrada de 14 días</strong> exigido por Google Play.</p>
+        <p>Recuerda <strong>abrir la app diariamente</strong> y <strong>mantenerla instalada</strong> en tu dispositivo para que el ciclo oficial de evaluación avance correctamente.</p>
+        <div id="estado-acceso-ventana-14" class="aviso-horario-testers">
+            Para testers: la actualización estará disponible a partir de mañana a las 6:00 AM. Si ingresas con <strong>adr8617@gmail.com</strong>, puedes continuar de inmediato para depurar.
+        </div>
+        <button id="btn-siguiente-prueba-14" type="button" onclick="avanzarDesdeVentana14Dias()">Siguiente</button>
     </div>
+</div>
 
-    <div class="tarjeta-aviso">
-      <h2>📌 Aviso de Prueba Cerrada de 14 Días (Google Play)</h2>
-      <p>
-        Esta aplicación se encuentra en prueba cerrada de 14 días en Google Play. Recuerda abrir la app diariamente y mantenerla instalada en tu dispositivo para completar correctamente el ciclo oficial de validación.
-      </p>
-      <p>
-        Al avanzar, podrás entrar y probar las funcionalidades disponibles de Chroma Cam FX (croma, multicapas, cámara IA y grabación).
-      </p>
-      <p>
-        A partir del 30 de noviembre a las 6:00 a. m., esta actualización estará activa para los testers (actualiza la versión desde Google Play). Tu apoyo diario es clave para completar los 14 días.
-      </p>
-
-      <div class="bloque-play">
-        <span class="bloque-play-texto">¿Necesitas comprobar o actualizar la versión?</span>
-        <a
-          id="btn-google-play"
-          href="https://play.google.com/store/apps"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Actualizar desde Google Play"
-        >
-          <span>▶</span>
-          <span>Google Play</span>
-        </a>
-      </div>
-    </div>
-
-    <div>
-      <div class="fila-verificacion" id="fila-check">
-        <input type="checkbox" id="check-confirmacion">
-        <label for="check-confirmacion">
-          Confirmo que leí el aviso de prueba cerrada y verifiqué la actualización en Google Play.
-        </label>
-      </div>
-
-      <div id="aviso-checkbox"></div>
-
-      <button id="btn-siguiente" type="button">Siguiente ➜</button>
-    </div>
-  </section>
-
-  <!-- PANTALLA 2: MENÚ DE INICIO -->
-  <section id="pantalla-inicio">
-    <h2>Chroma Cam FX</h2>
-    <p class="subtitulo">Chroma Studio FX - Control Maestro</p>
-    <input type="email" id="input-email-usuario" class="input-login" placeholder="correo@gmail.com" value="adr8617@gmail.com">
-    <button id="btn-iniciar" type="button">TOCA AQUÍ PARA INICIAR</button>
-    <button id="btn-volver-aviso" type="button">← Volver al aviso</button>
+<div id="pantalla-inicio">
+    <h2 style="color: #fff; margin-bottom: 5px;">Chroma Cam FX</h2>
+    <p style="color: #10b981; font-size: 13px; margin-top: 0; font-weight: bold;">Chroma Studio FX - Edición Destello Verde Esmeralda</p>
+    <p class="mensaje-funcionalidades-inicio">Ingresa tu correo para entrar a todas las funcionalidades disponibles: cámara en vivo, capas MP4/GIF/imagen, filtros croma, sensibilidad, IA de cámara y grabación.</p>
+    <input type="email" id="input-email-usuario" class="input-login" placeholder="correo@gmail.com">
+    <button id="btn-iniciar" type="button" onclick="verificarAccesoSuperusuario(event)">TOCA AQUÍ PARA INICIAR</button>
     <p id="mensaje-error"></p>
-  </section>
+</div>
 
-  <!-- VISOR PRINCIPAL -->
-  <main id="contenedor-principal">
-    <video id="video-camara" autoplay playsinline muted></video>
-    <canvas id="canvas-camara-ia"></canvas>
-    <div id="layers-wrapper"></div>
+<div id="modal-2fa">
+    <div id="contenido-2fa">
+        <h3>🚨 Alerta de Seguridad</h3>
+        <p>Se ha intentado activar el modo Superusuario desde un dispositivo o IP no registrado.<br><br>¿Autorizas el acceso?</p>
+        <button id="btn-aprobar-dispositivo" class="btn-2fa">Sí, soy yo (Autorizar)</button>
+        <button id="btn-rechazar-dispositivo" class="btn-2fa">Bloquear</button>
+    </div>
+</div>
+
+<div id="modal-ayuda">
+    <div id="contenido-ayuda">
+        <h3>📖 Manual de Ayuda y Guía de Controles</h3>
+        
+        <div class="caja-usuario-logueado">
+            👤 Usuario Activo: <strong id="texto-usuario-activo">No iniciado</strong>
+        </div>
+
+        <div class="seccion-ayuda-titulo">⚙️ Menú de Efectos (Engranaje)</div>
+        <ul style="padding-left: 18px; margin-top: 5px; margin-bottom: 12px;">
+            <li><strong>Lista de Selecciones:</strong> Muestra casillas de verificación para marcar múltiples imágenes o videos de tu galería guardada.</li>
+            <li><strong>✅ OK, seleccionado(s):</strong> Proyecta e inserta simultáneamente en pantalla todas las capas marcadas en la lista.</li>
+            <li><strong>📂 Abrir Archivo:</strong> Abre el explorador local de tu dispositivo para cargar una imagen (PNG, JPG, GIF) o video (MP4) propio.</li>
+            <li><strong>☑️ Add to list (Checkbox):</strong> Al abrir un archivo local estando activo, lo guarda permanentemente en el almacenamiento interno para que no se pierda al cerrar el navegador.</li>
+            <li><strong>📥 Descargar Demo GitHub:</strong> Descarga y vincula de forma automática los efectos interactivos de demostración del servidor.</li>
+            <li><strong>🗑️ Borrar seleccionados de la lista:</strong> Elimina de manera permanente de la memoria interna los elementos que tengas marcados con casilla.</li>
+        </ul>
+
+        <div class="seccion-ayuda-titulo">🛠️ Botones Principales e Interfaz de Control</div>
+        <ul style="padding-left: 18px; margin-top: 5px; margin-bottom: 10px;">
+            <li><strong>📷 Croma IA Cámara (Botón Esmeralda):</strong> Activa el recorte por Inteligencia Artificial (Google MediaPipe) en la cámara principal de fondo. Recorta tu silueta humana en tiempo real y pinta el fondo de tu habitación con el color seleccionado para transparentarlo.</li>
+            <li><strong>🎨 Selector de Croma (Botón Superior Derecho):</strong> Selecciona el color de filtro a transparentar en la app:
+                <ul>
+                    <li><span style="color:#00ff00;">Verde</span> / <span style="color:#5555ff;">Azul</span> / <span style="color:#aaa;">Blanco</span> / <span style="color:#777;">Negro</span>: Transparenta ese tono en los videos/GIFs superpuestos y establece el color de fondo para el recorte de la Cámara IA.</li>
+                    <li><strong>🚫 Sin Croma:</strong> Muestra la imagen o video original en su estado nativo sin transparentar nada. Si la cámara IA está encendida, muestra tu fondo real sin aplicar recorte.</li>
+                </ul>
+            </li>
+            <li><strong>🎚️ Barra de Sensibilidad (- / +):</strong> Ajusta la tolerancia del recorte de color para transparentar sombras o velos sin recortar los personajes.</li>
+            <li><strong>🔄 Cambiar Cámara:</strong> Alterna entre la cámara frontal (selfie) y la cámara trasera o cámaras USB externas.</li>
+            <li><strong>🎯 Centrar Imagen:</strong> Restablece la posición y la escala de la capa activa al centro de la pantalla si se desfasó o perdió.</li>
+            <li><strong>👁️ / 🐒 Ocultar/Mostrar Controles (Ojito / Changuito):</strong> Oculta la barra de botones para tomas o grabaciones limpias. El botón permanece accesible para restaurar la interfaz.</li>
+            <li><strong>🔴 / ⏹️ Grabar Video:</strong> Inicia la grabación combinada (cámara, capas superpuestas y audio unificado) directamente en formato WebM. Presiona el botón cuadrado (⏹️) para detener y descargar el archivo.</li>
+            <li><strong>📄 Términos y Privacidad:</strong> Información sobre el procesamiento 100% privado y local sin envío de flujo de video a servidores externos.</li>
+        </ul>
+
+        <button id="btn-cerrar-ayuda" class="btn-cerrar-modal">Cerrar Ayuda</button>
+    </div>
+</div>
+
+<div id="modal-terminos">
+    <div id="contenido-modal">
+        <h3>📄 Términos y Privacidad</h3>
+        <p>Procesamiento 100% local en tu dispositivo con Google MediaPipe.</p>
+        <button id="btn-cerrar-terminos" class="btn-cerrar-modal">Entendido</button>
+    </div>
+</div>
+
+<div id="contenedor-principal">
+    <div id="aviso-premium">⚠️ Función bloqueada en modo básico.</div>
+
+    <div id="panel-controles-izq">
+        <div id="btn-menu-circular" class="btn-flotante control-inseparable" title="Menú de Efectos"></div>
+        <div id="btn-grabar" title="Grabar Video"></div>
+        <div id="btn-toggle-interfaz" class="btn-flotante control-inseparable" title="Ocultar/Mostrar Controles"></div>
+    </div>
 
     <div id="panel-controles">
-      <div id="btn-agregar-archivo" class="btn-flotante" title="Agregar archivo">➕</div>
-      <div id="btn-camara-ia" class="btn-flotante" title="Cámara IA">📷</div>
-      <div id="btn-cambiar-camara" class="btn-flotante" title="Cambiar cámara">🔄</div>
+        <div id="btn-camara-ia" class="btn-flotante control-ocultable" title="Croma IA Cámara"></div>
+        <div id="btn-cambiar-camara" class="btn-flotante control-ocultable" title="Cambiar Cámara"></div>
+        <div id="btn-centrar-imagen" class="btn-flotante control-ocultable" title="Centrar Imagen"></div>
+        <div id="btn-ayuda" class="btn-flotante control-ocultable" title="Ayuda"></div>
+        <div id="btn-terminos" class="btn-flotante control-ocultable" title="Términos"></div>
     </div>
 
-    <div id="btn-color" title="Color de croma"></div>
+    <div id="selector-video-wrapper">
+        <h4 style="color: #10b981; margin: 0 0 5px 0; text-align: center; font-size: 15px;">📁 Selector de Efectos</h4>
+        <div id="contenedor-lista-checkboxes"></div>
+        
+        <button id="btn-abrir-seleccionados" class="btn-accion-menu">✅ OK, seleccionado(s)</button>
+        
+        <div class="contenedor-fila-abrir">
+            <button id="btn-abrir-archivo-solo">📂 Abrir Archivo</button>
+            <label class="contenedor-checkbox-add">
+                <input type="checkbox" id="chk-add-list" checked> Add to list
+            </label>
+        </div>
+
+        <button id="btn-descargar-demo" class="btn-accion-menu">📥 Descargar Demo GitHub</button>
+        <button id="btn-borrar-item" class="btn-accion-menu">🗑️ Borrar seleccionados de la lista</button>
+    </div>
+
+    <input type="file" id="input-archivo-oculto" accept="video/mp4,image/gif,image/webp,image/*">
+
+    <div id="btn-color" class="croma-verde control-ocultable" title="Color de Croma"></div>
     <div id="menu-colores">
-      <div class="opcion-color" data-color="verde" style="background-color: #00ff00;" title="Verde"></div>
-      <div class="opcion-color" data-color="azul" style="background-color: #0000ff;" title="Azul"></div>
-      <div class="opcion-color" data-color="negro" style="background-color: #111111; border: 1px solid #777;" title="Negro"></div>
+        <div class="opcion-color" data-color="verde" style="background-color: #00ff00;" title="Verde"></div>
+        <div class="opcion-color" data-color="azul" style="background-color: #0000ff;" title="Azul"></div>
+        <div class="opcion-color" data-color="blanco" style="background-color: #ffffff; border: 1px solid #777;" title="Blanco"></div>
+        <div class="opcion-color" data-color="negro" style="background-color: #111; border: 1px solid #777;" title="Negro"></div>
+        <div class="opcion-color" data-color="transparente" style="background-color: #333; border: 2px dashed #fff;" title="Sin Croma">🚫</div>
     </div>
 
-    <input type="file" id="input-archivo-oculto" accept="image/*,video/mp4,image/gif">
-  </main>
+    <div id="panel-sensibilidad" class="control-ocultable">
+        <label id="label-sensibilidad" for="toleranceRange">Sensibilidad:</label>
+        <div class="contenedor-slider-escala">
+            <span class="simbolo-indicador" title="Disminuir sensibilidad">-</span>
+            <input type="range" id="toleranceRange" min="0.5" max="2.2" step="0.05" value="1.0">
+            <span class="simbolo-indicador" title="Aumentar sensibilidad">+</span>
+        </div>
+    </div>
 
-  <script>
-    const pantallaAviso = document.getElementById('pantalla-aviso');
-    const pantallaInicio = document.getElementById('pantalla-inicio');
-    const checkConfirmacion = document.getElementById('check-confirmacion');
-    const btnSiguiente = document.getElementById('btn-siguiente');
-    const avisoCheckbox = document.getElementById('aviso-checkbox');
-    const btnVolverAviso = document.getElementById('btn-volver-aviso');
+    <video id="video-camara" autoplay playsinline></video>
+    <canvas id="canvas-camara-ia"></canvas>
+    
+    <video id="video-multimedia" loop playsinline crossorigin="anonymous"></video>
+    <img id="imagen-fuente-oculta" crossorigin="anonymous">
+    
+    <div id="capa-efecto-container">
+        <canvas id="canvas-overlay"></canvas>
+    </div>
+</div>
 
-    const btnIniciar = document.getElementById('btn-iniciar');
-    const mensajeError = document.getElementById('mensaje-error');
-    const videoCamara = document.getElementById('video-camara');
-    const panelControles = document.getElementById('panel-controles');
-    const btnColor = document.getElementById('btn-color');
-    const menuColores = document.getElementById('menu-colores');
-    const btnAgregarArchivo = document.getElementById('btn-agregar-archivo');
-    const inputArchivoOculto = document.getElementById('input-archivo-oculto');
-    const btnCambiarCamara = document.getElementById('btn-cambiar-camara');
+<script>
+const SUPER_USUARIOS = [
+    "adr8617@gmail.com",
+    "la.burbuj@gmail.com",
+    "soporte.chromacam@gmail.com",
+    "hibayona@gmail.com",
+    "alvalararturo@gmail.com",
+    "lulucastilloa@gmail.com",
+    "danieru204@gmail.com",
+    "antoniojaimesyaguaru@gmail.com",
+    "enrique.ornelas82@gmail.com",
+    "crsconcentrador@gmail.com", 
+    "alan47042@gmail.com", 
+    "yatzarejc@gmail.com", 
+    "adr8617@gmail.com", 
+    "dobreirina53@gmail.com", 
+    "2014joseline@gmail.com" 
+];
+let esSuperUsuario = false;
+let correoActualUsuario = "";
+let audioContextGlobal = null;
+let masterDestinationNode = null; 
+let micSourceNodeGlobal = null;
+let micGainNodeGlobal = null;
 
-    let facingModeActual = 'user';
-    let colorCromaActivo = 'verde';
+let trackCamaraActual = null;
+let zoomCamaraSoportadoNativo = false;
+let minZoomCamara = 1, maxZoomCamara = 1, zoomCamaraActual = 1;
 
-    function actualizarEstadoSiguiente() {
-      if (checkConfirmacion.checked) {
-        btnSiguiente.classList.add('habilitado');
-        avisoCheckbox.innerText = '';
-      } else {
-        btnSiguiente.classList.remove('habilitado');
-      }
+function esCorreoDepuracionInmediata(email) {
+    return (email || "").trim().toLowerCase() === "adr8617@gmail.com";
+}
+
+function esVentanaHabilitadaParaTesters(ahora = new Date()) {
+    // Disponible para testers a partir de mañana 30 de noviembre de 2026 a las 06:00 AM
+    const aperturaTesters = new Date(2026, 10, 30, 6, 0, 0, 0);
+    return ahora >= aperturaTesters;
+}
+
+function avanzarDesdeVentana14Dias() {
+    const emailInput = document.getElementById('input-email-usuario');
+    const correoEscrito = emailInput ? emailInput.value.trim().toLowerCase() : "";
+    const correoGuardado = (localStorage.getItem('chroma_ultimo_correo') || "").trim().toLowerCase();
+    const correoActivo = correoEscrito || correoGuardado;
+
+    if (esCorreoDepuracionInmediata(correoActivo) || esVentanaHabilitadaParaTesters()) {
+        document.getElementById('ventana-prueba-14-dias').style.display = 'none';
+        document.getElementById('pantalla-inicio').style.display = 'flex';
+    } else {
+        const estadoBox = document.getElementById('estado-acceso-ventana-14');
+        if (estadoBox) {
+            estadoBox.innerHTML = "⏳ <strong>Actualización programada para testers:</strong> disponible a partir de mañana a las 6:00 AM. Si eres el desarrollador, escribe <strong>adr8617@gmail.com</strong> en el correo o presiona <strong>Siguiente</strong> tras ingresarlo.";
+        }
     }
+}
 
-    checkConfirmacion.addEventListener('change', actualizarEstadoSiguiente);
-
-    btnSiguiente.addEventListener('click', () => {
-      if (!checkConfirmacion.checked) {
-        avisoCheckbox.innerText = 'Marca la casilla de verificación para continuar a la siguiente pantalla.';
-        return;
-      }
-      pantallaAviso.style.display = 'none';
-      pantallaInicio.style.display = 'flex';
-    });
-
-    btnVolverAviso.addEventListener('click', () => {
-      pantallaInicio.style.display = 'none';
-      pantallaAviso.style.display = 'flex';
-    });
-
-    async function iniciarCamara(modo = 'user') {
-      if (videoCamara.srcObject) {
-        videoCamara.srcObject.getTracks().forEach(t => t.stop());
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: modo },
-        audio: false
-      });
-      videoCamara.srcObject = stream;
-      await videoCamara.play();
+function activarPantallaCompletaInmersiva() {
+    const elem = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+        } else if (elem.webkitRequestFullscreen) {
+            elem.webkitRequestFullscreen();
+        }
     }
+}
 
-    btnIniciar.addEventListener('click', async () => {
-      mensajeError.innerText = 'Solicitando permiso de cámara...';
-      try {
-        await iniciarCamara(facingModeActual);
-        pantallaInicio.style.display = 'none';
-        panelControles.style.display = 'flex';
-        btnColor.style.display = 'block';
-      } catch (err) {
-        mensajeError.innerText = 'No se pudo iniciar la cámara: ' + err.message;
-      }
+function forzarDesbloqueoAudio() {
+    activarPantallaCompletaInmersiva();
+    if (!audioContextGlobal) {
+        audioContextGlobal = new (window.AudioContext || window.webkitAudioContext)();
+        masterDestinationNode = audioContextGlobal.createMediaStreamDestination();
+    }
+    if (audioContextGlobal.state === 'suspended') {
+        audioContextGlobal.resume();
+    }
+    document.querySelectorAll('video').forEach(v => {
+        if (v.id !== 'video-camara') {
+            v.muted = false;
+            v.volume = v.volume || 1.0;
+            v.play().catch(() => {});
+        }
     });
+}
 
-    btnCambiarCamara.addEventListener('click', async () => {
-      facingModeActual = facingModeActual === 'user' ? 'environment' : 'user';
-      try {
-        await iniciarCamara(facingModeActual);
-      } catch (e) {}
+document.addEventListener('touchstart', forzarDesbloqueoAudio, { passive: true });
+document.addEventListener('click', forzarDesbloqueoAudio, { passive: true });
+
+function obtenerDispositivoId() {
+    let devId = localStorage.getItem('estudio_ar_device_id');
+    if (!devId) {
+        devId = 'dev_' + Math.random().toString(36).substring(2) + Date.now().toString(36);
+        localStorage.setItem('estudio_ar_device_id', devId);
+    }
+    return devId;
+}
+
+const MULTIMEDIA_DEFAULT = [{ nombre: "Efecto: Espíritu Espectral", archivo: "espiritu_espectral.mp4", tipo: "video" }];
+
+const DB_NAME = "ChromaCamDB";
+const STORE_NAME = "archivosMultimedia";
+let dbLocal = null;
+
+function inicializarIndexedDB() {
+    return new Promise((resolve) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: "id" });
+            }
+        };
+        request.onsuccess = (e) => {
+            dbLocal = e.target.result;
+            resolve(dbLocal);
+        };
+        request.onerror = () => { resolve(null); };
     });
+}
 
-    btnColor.addEventListener('click', () => {
-      menuColores.style.display = menuColores.style.display === 'flex' ? 'none' : 'flex';
+function guardarArchivoEnDB(id, blobData) {
+    if (!dbLocal) return;
+    const tx = dbLocal.transaction(STORE_NAME, "readwrite");
+    const store = tx.objectStore(STORE_NAME);
+    store.put({ id: id, blob: blobData });
+}
+
+function obtenerArchivoDeDB(id) {
+    return new Promise((resolve) => {
+        if (!dbLocal) { resolve(null); return; }
+        const tx = dbLocal.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(id);
+        req.onsuccess = () => { resolve(req.result ? req.result.blob : null); };
+        req.onerror = () => { resolve(null); };
     });
+}
 
-    document.querySelectorAll('.opcion-color').forEach(op => {
-      op.addEventListener('click', () => {
-        colorCromaActivo = op.dataset.color;
-        btnColor.style.backgroundColor = getComputedStyle(op).backgroundColor;
+function obtenerBaseDatos() {
+    const guardado = localStorage.getItem('efectos_ar_db_v13');
+    if (guardado) {
+        try { 
+            const parsed = JSON.parse(guardado); 
+            return parsed.length > 0 ? parsed : MULTIMEDIA_DEFAULT; 
+        } 
+        catch(e) { return MULTIMEDIA_DEFAULT; }
+    }
+    return MULTIMEDIA_DEFAULT;
+}
+
+function guardarBaseDatos(db) { localStorage.setItem('efectos_ar_db_v13', JSON.stringify(db)); }
+let listaMultimedia = obtenerBaseDatos();
+
+const videoCamara = document.getElementById('video-camara');
+const canvasCamaraIA = document.getElementById('canvas-camara-ia');
+const ctxCamaraIA = canvasCamaraIA.getContext('2d', { willReadFrequently: true });
+
+const videoMultimedia = document.getElementById('video-multimedia');
+const imagenFuenteOculta = document.getElementById('imagen-fuente-oculta');
+const canvas = document.getElementById('canvas-overlay');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+const capaEfectoContainer = document.getElementById('capa-efecto-container');
+
+const btnIniciar = document.getElementById('btn-iniciar');
+const inputEmailUsuario = document.getElementById('input-email-usuario');
+const pantallaInicio = document.getElementById('pantalla-inicio');
+const panelControles = document.getElementById('panel-controles');
+const contenedorListaCheckboxes = document.getElementById('contenedor-lista-checkboxes');
+const mensajeError = document.getElementById('mensaje-error');
+const avisoPremium = document.getElementById('aviso-premium');
+const modal2fa = document.getElementById('modal-2fa');
+const btnAprobarDispositivo = document.getElementById('btn-aprobar-dispositivo');
+const btnRechazarDispositivo = document.getElementById('btn-rechazar-dispositivo');
+
+const btnMenuCircular = document.getElementById('btn-menu-circular');
+const selectorVideoWrapper = document.getElementById('selector-video-wrapper');
+const btnAbrirSeleccionados = document.getElementById('btn-abrir-seleccionados');
+const btnAbrirArchivoSolo = document.getElementById('btn-abrir-archivo-solo');
+const chkAddList = document.getElementById('chk-add-list');
+const btnDescargarDemo = document.getElementById('btn-descargar-demo');
+const btnBorrarItem = document.getElementById('btn-borrar-item');
+const inputArchivoOculto = document.getElementById('input-archivo-oculto');
+
+const btnCamaraIA = document.getElementById('btn-camara-ia');
+const btnCentrarImagen = document.getElementById('btn-centrar-imagen');
+const btnTerminos = document.getElementById('btn-terminos');
+const modalTerminos = document.getElementById('modal-terminos');
+const btnCerrarTerminos = document.getElementById('btn-cerrar-terminos');
+
+const btnAyuda = document.getElementById('btn-ayuda');
+const modalAyuda = document.getElementById('modal-ayuda');
+const btnCerrarAyuda = document.getElementById('btn-cerrar-ayuda');
+const textoUsuarioActivo = document.getElementById('texto-usuario-activo');
+
+const btnGrabar = document.getElementById('btn-grabar');
+const btnColor = document.getElementById('btn-color');
+const menuColores = document.getElementById('menu-colores');
+const opcionesColor = document.querySelectorAll('.opcion-color');
+const toleranceRange = document.getElementById('toleranceRange');
+const labelSensibilidad = document.getElementById('label-sensibilidad');
+
+const btnCambiarCamara = document.getElementById('btn-cambiar-camara');
+const btnToggleInterfaz = document.getElementById('btn-toggle-interfaz');
+const panelSensibilidad = document.getElementById('panel-sensibilidad');
+
+let colorFiltro = 'verde'; 
+let modoCamaraIA = false;
+let selfieSegmentation = null;
+let distanciaInicialPellizco = 0;
+let layerCounter = 0;
+let activeLayer = null;
+
+let mediaRecorder;
+let fragmentosVideo = [];
+let estaGrabando = false;
+let listaCamaras = [];
+let indiceCamaraActual = 0;
+let interfazOculta = false;
+
+function mostrarAviso(mensaje = "⚠️ Función bloqueada en modo básico.") {
+    avisoPremium.innerText = mensaje;
+    avisoPremium.style.display = 'block';
+    setTimeout(() => { avisoPremium.style.display = 'none'; }, 5000);
+}
+
+function inicializarIA() {
+    selfieSegmentation = new SelfieSegmentation({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+    });
+    selfieSegmentation.setOptions({ modelSelection: 0 });
+    selfieSegmentation.onResults(onResultadosIA);
+}
+
+function onResultadosIA(results) {
+    if (!modoCamaraIA) return;
+    canvasCamaraIA.width = videoCamara.videoWidth || 1280;
+    canvasCamaraIA.height = videoCamara.videoHeight || 720;
+    
+    ctxCamaraIA.save();
+    ctxCamaraIA.clearRect(0, 0, canvasCamaraIA.width, canvasCamaraIA.height);
+    
+    ctxCamaraIA.drawImage(results.segmentationMask, 0, 0, canvasCamaraIA.width, canvasCamaraIA.height);
+    
+    ctxCamaraIA.globalCompositeOperation = 'source-out';
+    if (colorFiltro === 'verde') ctxCamaraIA.fillStyle = '#00FF00';
+    else if (colorFiltro === 'azul') ctxCamaraIA.fillStyle = '#0000FF';
+    else if (colorFiltro === 'blanco') ctxCamaraIA.fillStyle = '#FFFFFF';
+    else if (colorFiltro === 'negro') ctxCamaraIA.fillStyle = '#000000';
+    else ctxCamaraIA.fillStyle = '#000000';
+    
+    ctxCamaraIA.fillRect(0, 0, canvasCamaraIA.width, canvasCamaraIA.height);
+    
+    ctxCamaraIA.globalCompositeOperation = 'destination-over';
+    ctxCamaraIA.drawImage(results.image, 0, 0, canvasCamaraIA.width, canvasCamaraIA.height);
+    ctxCamaraIA.restore();
+}
+
+async function procesarFrameCamaraIA() {
+    if (modoCamaraIA && selfieSegmentation && videoCamara.readyState >= 2) {
+        await selfieSegmentation.send({ image: videoCamara });
+    }
+    if (modoCamaraIA) requestAnimationFrame(procesarFrameCamaraIA);
+}
+
+btnCamaraIA.addEventListener('click', (e) => {
+    e.stopPropagation();
+    modoCamaraIA = !modoCamaraIA;
+    btnCamaraIA.classList.toggle('activo', modoCamaraIA);
+    canvasCamaraIA.style.display = modoCamaraIA ? 'block' : 'none';
+    videoCamara.style.display = modoCamaraIA ? 'none' : 'block';
+    if (modoCamaraIA) {
+        if (!selfieSegmentation) inicializarIA();
+        procesarFrameCamaraIA();
+    }
+});
+
+btnTerminos.addEventListener('click', (e) => { e.stopPropagation(); modalTerminos.style.display = 'flex'; });
+btnCerrarTerminos.addEventListener('click', () => { modalTerminos.style.display = 'none'; });
+
+btnAyuda.addEventListener('click', (e) => { 
+    e.stopPropagation(); 
+    textoUsuarioActivo.innerText = correoActualUsuario ? correoActualUsuario : "Modo Básico / Sin Correo";
+    modalAyuda.style.display = 'flex'; 
+});
+btnCerrarAyuda.addEventListener('click', () => { modalAyuda.style.display = 'none'; });
+
+btnToggleInterfaz.addEventListener('click', (e) => {
+    e.stopPropagation();
+    interfazOculta = !interfazOculta;
+    
+    if (panelControles) panelControles.style.display = interfazOculta ? 'none' : 'flex';
+    if (btnColor) btnColor.style.display = interfazOculta ? 'none' : 'flex';
+    if (panelSensibilidad) panelSensibilidad.style.display = interfazOculta ? 'none' : 'flex';
+
+    btnToggleInterfaz.classList.toggle('oculto', interfazOculta);
+    
+    if (interfazOculta) {
+        selectorVideoWrapper.style.display = 'none';
         menuColores.style.display = 'none';
-      });
-    });
+    }
+});
 
-    btnAgregarArchivo.addEventListener('click', () => inputArchivoOculto.click());
-  </script>
+function actualizarListaCheckboxes() {
+    contenedorListaCheckboxes.innerHTML = "";
+    listaMultimedia.forEach((item, index) => {
+        const label = document.createElement('label');
+        label.className = 'item-checkbox-label';
+        
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = index;
+        checkbox.dataset.idarchivo = item.id || item.archivo;
+        checkbox.dataset.tipo = item.tipo;
+        
+        const span = document.createElement('span');
+        span.innerText = item.nombre;
+        
+        label.appendChild(checkbox);
+        label.appendChild(span);
+        contenedorListaCheckboxes.appendChild(label);
+    });
+}
+
+btnMenuCircular.addEventListener('click', (e) => {
+    e.stopPropagation();
+    forzarDesbloqueoAudio();
+    actualizarListaCheckboxes();
+    const estaVisible = selectorVideoWrapper.style.display === 'flex';
+    selectorVideoWrapper.style.display = estaVisible ? 'none' : 'flex';
+    btnMenuCircular.classList.toggle('activo-tactil', !estaVisible);
+});
+
+document.addEventListener('click', (e) => {
+    if (!selectorVideoWrapper.contains(e.target) && e.target !== btnMenuCircular) {
+        selectorVideoWrapper.style.display = 'none';
+        btnMenuCircular.classList.remove('activo-tactil');
+    }
+    if (!menuColores.contains(e.target) && e.target !== btnColor) {
+        menuColores.style.display = 'none';
+    }
+    deselectAllLayers();
+});
+
+selectorVideoWrapper.addEventListener('click', (e) => e.stopPropagation());
+
+btnAbrirSeleccionados.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    forzarDesbloqueoAudio();
+    const checks = contenedorListaCheckboxes.querySelectorAll('input[type="checkbox"]:checked');
+    if (checks.length === 0) {
+        alert("Selecciona al menos una casilla de la lista.");
+        return;
+    }
+    for (let chk of checks) {
+        let idArchivo = chk.dataset.idarchivo;
+        let tipo = chk.dataset.tipo;
+        let urlFinal = idArchivo;
+
+        if (idArchivo.startsWith('db_')) {
+            let blobRecuperado = await obtenerArchivoDeDB(idArchivo);
+            if (blobRecuperado) {
+                urlFinal = URL.createObjectURL(blobRecuperado);
+            } else {
+                alert("El archivo guardado ya no está disponible en la memoria del navegador. Por favor vuélvelo a abrir.");
+                continue;
+            }
+        }
+        addChromaLayerExtra(urlFinal, tipo);
+    }
+    selectorVideoWrapper.style.display = 'none';
+});
+
+btnAbrirArchivoSolo.addEventListener('click', (e) => {
+    e.stopPropagation();
+    forzarDesbloqueoAudio();
+    inputArchivoOculto.click();
+});
+
+btnDescargarDemo.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    forzarDesbloqueoAudio();
+    const urlDemoVideo = 'https://adr8617.github.io/AR_Croma/Img/espiritu_espectral.mp4';
+    try {
+        btnDescargarDemo.innerText = "⏳ Descargando...";
+        const resp = await fetch(urlDemoVideo);
+        if (!resp.ok) throw new Error("No encontrado");
+        const blob = await resp.blob();
+        const urlBlobLocal = URL.createObjectURL(blob);
+
+        listaMultimedia.push({ nombre: "Demo: Espíritu Espectral (GitHub)", archivo: urlBlobLocal, tipo: "video" });
+        guardarBaseDatos(listaMultimedia);
+        actualizarListaCheckboxes();
+        addChromaLayerExtra(urlBlobLocal, "video");
+        btnDescargarDemo.innerText = "📥 Descargar Demo GitHub";
+        selectorVideoWrapper.style.display = 'none';
+        alert("¡Efecto de demostración descargado e integrado!");
+    } catch (err) {
+        btnDescargarDemo.innerText = "📥 Descargar Demo GitHub";
+        alert("Error: No se pudo descargar desde GitHub.");
+    }
+});
+
+btnBorrarItem.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const checks = contenedorListaCheckboxes.querySelectorAll('input[type="checkbox"]:checked');
+    if (checks.length === 0) {
+        alert("Selecciona las casillas de los elementos que deseas borrar.");
+        return;
+    }
+    if (listaMultimedia.length <= 1) {
+        alert("No puedes borrar todos los elementos. Debe quedar al menos uno.");
+        return;
+    }
+    if (confirm(`¿Deseas eliminar los ${checks.length} elementos seleccionados?`)) {
+        const indicesABorrar = Array.from(checks).map(c => parseInt(c.value)).sort((a,b) => b-a);
+        indicesABorrar.forEach(idx => {
+            if (listaMultimedia.length > 1) {
+                listaMultimedia.splice(idx, 1);
+            }
+        });
+        guardarBaseDatos(listaMultimedia);
+        actualizarListaCheckboxes();
+        selectorVideoWrapper.style.display = 'none';
+    }
+});
+
+inputArchivoOculto.addEventListener('change', async (e) => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+    const nombreArchivo = archivo.name;
+    const esGif = nombreArchivo.toLowerCase().endsWith('.gif') || archivo.type === 'image/gif';
+    const esImagen = archivo.type.startsWith('image/') && !esGif;
+    const tipoDetectado = esGif ? 'gif' : (esImagen ? 'imagen' : 'video');
+    const urlLocal = URL.createObjectURL(archivo);
+
+    if (chkAddList.checked) {
+        let descripcionCustom = prompt("Escribe el nombre descriptivo para este acceso rápido en la lista:", nombreArchivo);
+        if (!descripcionCustom || descripcionCustom.trim() === "") descripcionCustom = nombreArchivo;
+
+        let idUnico = 'db_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+        guardarArchivoEnDB(idUnico, archivo);
+
+        listaMultimedia.push({ nombre: descripcionCustom, archivo: urlLocal, id: idUnico, tipo: tipoDetectado });
+        guardarBaseDatos(listaMultimedia);
+        actualizarListaCheckboxes();
+    }
+
+    addChromaLayerExtra(urlLocal, tipoDetectado);
+    selectorVideoWrapper.style.display = 'none';
+    inputArchivoOculto.value = "";
+});
+
+btnCentrarImagen.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const target = activeLayer || document.querySelector('.chroma-layer-extra');
+    if (target) {
+        target.style.left = '100px';
+        target.style.top = '120px';
+        target.dataset.scale = "1.0";
+        const baseW = parseFloat(target.dataset.baseWidth || 380);
+        target.style.width = baseW + 'px';
+        selectLayer(target);
+        alert("✨ Imagen recuperada y centrada con éxito.");
+    } else {
+        alert("No hay ningún efecto activo en pantalla.");
+    }
+});
+
+function calcularDistanciaTactil(t1, t2) {
+    const dx = t1.clientX - t2.clientX;
+    const dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+}
+
+function aplicarZoomCamaraPrincipal(factor) {
+    let nuevoZoom = zoomCamaraActual * factor;
+    if (zoomCamaraSoportadoNativo && trackCamaraActual) {
+        nuevoZoom = Math.min(Math.max(minZoomCamara, nuevoZoom), maxZoomCamara);
+        zoomCamaraActual = nuevoZoom;
+        trackCamaraActual.applyConstraints({ advanced: [{ zoom: zoomCamaraActual }] }).catch(() => {});
+    } else {
+        nuevoZoom = Math.min(Math.max(1.0, nuevoZoom), 3.5);
+        zoomCamaraActual = nuevoZoom;
+        videoCamara.style.transform = `scale(${zoomCamaraActual})`;
+        canvasCamaraIA.style.transform = `scale(${zoomCamaraActual})`;
+    }
+}
+
+canvas.addEventListener('touchstart', (e) => {
+    forzarDesbloqueoAudio();
+    if (e.touches.length === 2) {
+        distanciaInicialPellizco = calcularDistanciaTactil(e.touches[0], e.touches[1]);
+        e.preventDefault();
+    }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+        const distanciaActual = calcularDistanciaTactil(e.touches[0], e.touches[1]);
+        if (distanciaInicialPellizco > 0) {
+            let factor = distanciaActual / distanciaInicialPellizco;
+            if (activeLayer) {
+                if (!esSuperUsuario) { mostrarAviso("función zoom deshabilitada"); return; }
+                let nuevaEscala = parseFloat(activeLayer.dataset.scale) * factor;
+                if (nuevaEscala >= 0.05 && nuevaEscala <= 4.0) {
+                    activeLayer.dataset.scale = nuevaEscala;
+                    const baseW = parseFloat(activeLayer.dataset.baseWidth);
+                    activeLayer.style.width = (baseW * nuevaEscala) + 'px';
+                }
+            } else {
+                aplicarZoomCamaraPrincipal(factor);
+            }
+            distanciaInicialPellizco = distanciaActual;
+        }
+        e.preventDefault();
+    }
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) distanciaInicialPellizco = 0;
+});
+
+toleranceRange.addEventListener('input', function() {
+    if (activeLayer && activeLayer.reprocessChroma) activeLayer.reprocessChroma();
+});
+
+function deselectAllLayers() {
+    document.querySelectorAll('.chroma-layer-extra').forEach(l => {
+        l.classList.remove('selected');
+        const ctrlVol = l.querySelector('.controles-volumen-capa');
+        if (ctrlVol) ctrlVol.classList.remove('visible');
+    });
+    activeLayer = null;
+}
+
+function selectLayer(layer) {
+    deselectAllLayers();
+    layer.classList.add('selected');
+    activeLayer = layer;
+    
+    const ctrlVol = layer.querySelector('.controles-volumen-capa');
+    if (ctrlVol) {
+        ctrlVol.classList.add('visible');
+        if (layer.volumeTimer) clearTimeout(layer.volumeTimer);
+        layer.volumeTimer = setTimeout(() => {
+            ctrlVol.classList.remove('visible');
+        }, 3500);
+    }
+}
+
+function aplicarFiltroCromaCanvas(ctx, width, height) {
+    if (colorFiltro === 'transparente') return;
+
+    const tolerance = parseFloat(toleranceRange.value);
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const data = imgData.data;
+    for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        if (colorFiltro === 'verde') {
+            if (g > 60 && g > r * (1.8 - (tolerance * 0.4)) && g > b * (1.8 - (tolerance * 0.4))) data[i + 3] = 0;
+        } else if (colorFiltro === 'azul') {
+            if (b > 60 && b > r * (1.8 - (tolerance * 0.4)) && b > g * (1.8 - (tolerance * 0.4))) data[i + 3] = 0;
+        } else if (colorFiltro === 'blanco') {
+            const umbralBlanco = Math.floor(230 - (tolerance * 40));
+            if (r > umbralBlanco && g > umbralBlanco && b > umbralBlanco) data[i + 3] = 0;
+        } else if (colorFiltro === 'negro') {
+            const umbralNegro = Math.floor(50 * tolerance);
+            if (r < umbralNegro && g < umbralNegro && b < umbralNegro) data[i + 3] = 0;
+        }
+    }
+    ctx.putImageData(imgData, 0, 0);
+}
+
+function addChromaLayerExtra(sourceUrl, tipo) {
+    forzarDesbloqueoAudio();
+    layerCounter++;
+    const layerDiv = document.createElement('div');
+    layerDiv.className = 'chroma-layer-extra selected';
+    layerDiv.id = 'layer-' + layerCounter;
+
+    const offsetCount = document.querySelectorAll('.chroma-layer-extra').length;
+    layerDiv.style.left = (60 + (offsetCount * 30)) + 'px';
+    layerDiv.style.top = (100 + (offsetCount * 30)) + 'px';
+
+    const escalaInicial = 1.0;
+    const baseAncho = 380;
+    layerDiv.dataset.scale = escalaInicial;
+    layerDiv.dataset.baseWidth = baseAncho;
+    layerDiv.style.width = (baseAncho * escalaInicial) + 'px';
+
+    const canvasExtra = document.createElement('canvas');
+    const ctxExtra = canvasExtra.getContext('2d', { willReadFrequently: true });
+    let videoElementRef = null;
+    let audioSourceNodeRef = null;
+
+    const closeBtn = document.createElement('div');
+    closeBtn.className = 'btn-close-layer';
+    closeBtn.innerText = '✕';
+    closeBtn.onclick = function(e) {
+        e.stopPropagation();
+        if (videoElementRef) {
+            videoElementRef.pause();
+            videoElementRef.muted = true;
+            videoElementRef.currentTime = 0;
+            videoElementRef.removeAttribute('src');
+            videoElementRef.load();
+        }
+        if (audioSourceNodeRef) {
+            try { audioSourceNodeRef.disconnect(); } catch(err) {}
+        }
+        layerDiv.remove();
+        if (activeLayer === layerDiv) activeLayer = null;
+    };
+
+    if (tipo === 'imagen') {
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+        img.src = sourceUrl;
+        layerDiv.reprocessChroma = function() {
+            if (!img.complete) return;
+            canvasExtra.width = img.width || 450;
+            canvasExtra.height = img.height || 450;
+            ctxExtra.drawImage(img, 0, 0, canvasExtra.width, canvasExtra.height);
+            aplicarFiltroCromaCanvas(ctxExtra, canvasExtra.width, canvasExtra.height);
+        };
+        img.onload = () => layerDiv.reprocessChroma();
+        layerDiv.appendChild(closeBtn);
+        layerDiv.appendChild(canvasExtra);
+
+    } else if (tipo === 'gif') {
+        let animacionActiva = true;
+        let frameIndex = 0;
+        let imageDecoder = null;
+
+        async function iniciarDecodificadorGif() {
+            try {
+                const response = await fetch(sourceUrl);
+                if ('ImageDecoder' in window) {
+                    imageDecoder = new ImageDecoder({ data: response.body, type: 'image/gif' });
+                    await imageDecoder.tracks.ready;
+                    renderizarFrameGif();
+                } else {
+                    renderizarGifFallbackDOM(sourceUrl);
+                }
+            } catch (err) {
+                renderizarGifFallbackDOM(sourceUrl);
+            }
+        }
+
+        async function renderizarFrameGif() {
+            if (!animacionActiva || !document.contains(layerDiv)) return;
+            try {
+                const result = await imageDecoder.decode({ frameIndex });
+                const frame = result.image;
+
+                canvasExtra.width = frame.displayWidth || 450;
+                canvasExtra.height = frame.displayHeight || 450;
+                ctxExtra.clearRect(0, 0, canvasExtra.width, canvasExtra.height);
+                ctxExtra.drawImage(frame, 0, 0, canvasExtra.width, canvasExtra.height);
+
+                aplicarFiltroCromaCanvas(ctxExtra, canvasExtra.width, canvasExtra.height);
+
+                const delayMs = (frame.duration ? frame.duration / 1000 : 100) || 100;
+                frame.close();
+
+                const totalFrames = imageDecoder.tracks.selectedTrack.frameCount;
+                frameIndex = (frameIndex + 1) % totalFrames;
+
+                setTimeout(() => {
+                    if (animacionActiva) requestAnimationFrame(renderizarFrameGif);
+                }, delayMs);
+            } catch (err) {
+                frameIndex = 0;
+                if (animacionActiva) requestAnimationFrame(renderizarFrameGif);
+            }
+        }
+
+        function renderizarGifFallbackDOM(url) {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.src = url;
+            img.style.cssText = 'position:fixed; width:1px; height:1px; opacity:0.01; pointer-events:none; z-index:-1;';
+            document.body.appendChild(img);
+
+            function loopFallback() {
+                if (!animacionActiva || !document.contains(layerDiv)) {
+                    img.remove();
+                    return;
+                }
+                if (img.complete && img.naturalWidth > 0) {
+                    canvasExtra.width = img.naturalWidth;
+                    canvasExtra.height = img.naturalHeight;
+                    ctxExtra.clearRect(0, 0, canvasExtra.width, canvasExtra.height);
+                    ctxExtra.drawImage(img, 0, 0, canvasExtra.width, canvasExtra.height);
+                    aplicarFiltroCromaCanvas(ctxExtra, canvasExtra.width, canvasExtra.height);
+                }
+                if (animacionActiva) requestAnimationFrame(loopFallback);
+            }
+            img.onload = loopFallback;
+        }
+
+        layerDiv.reprocessChroma = function() {
+            if (!imageDecoder && !document.getElementById('fallback-img-' + layerCounter)) {
+            }
+        };
+
+        iniciarDecodificadorGif();
+
+        const originalClose = closeBtn.onclick;
+        closeBtn.onclick = function(e) {
+            animacionActiva = false;
+            if (imageDecoder) {
+                try { imageDecoder.close(); } catch(e) {}
+            }
+            if (typeof originalClose === 'function') originalClose.call(this, e);
+        };
+
+        layerDiv.appendChild(closeBtn);
+        layerDiv.appendChild(canvasExtra);
+
+    } else {
+        const vExtra = document.createElement('video');
+        vExtra.src = sourceUrl;
+        vExtra.autoplay = true;
+        vExtra.loop = true;
+        vExtra.muted = false;
+        vExtra.volume = 1.0;
+        vExtra.playsInline = true;
+        vExtra.crossOrigin = 'anonymous';
+        videoElementRef = vExtra;
+
+        layered_audio_init: {
+            if (!audioContextGlobal) {
+                audioContextGlobal = new (window.AudioContext || window.webkitAudioContext)();
+                masterDestinationNode = audioContextGlobal.createMediaStreamDestination();
+            }
+
+            try {
+                audioSourceNodeRef = audioContextGlobal.createMediaElementSource(vExtra);
+                audioSourceNodeRef.connect(audioContextGlobal.destination); 
+                if (masterDestinationNode) {
+                    audioSourceNodeRef.connect(masterDestinationNode); 
+                }
+            } catch (err) {}
+        }
+
+        const divVolumen = document.createElement('div');
+        divVolumen.className = 'controles-volumen-capa visible';
+
+        const btnMute = document.createElement('button');
+        btnMute.className = 'btn-mute-capa';
+        btnMute.innerText = '🔊';
+        btnMute.onclick = function(e) {
+            e.stopPropagation();
+            vExtra.muted = !vExtra.muted;
+            btnMute.innerText = vExtra.muted ? '🔇' : '🔊';
+            selectLayer(layerDiv);
+        };
+
+        const sliderVol = document.createElement('input');
+        sliderVol.type = 'range';
+        sliderVol.className = 'slider-volumen-capa';
+        sliderVol.min = '0';
+        sliderVol.max = '1';
+        sliderVol.step = '0.05';
+        sliderVol.value = '1';
+        sliderVol.oninput = function(e) {
+            e.stopPropagation();
+            vExtra.volume = parseFloat(sliderVol.value);
+            if (vExtra.volume > 0 && vExtra.muted) {
+                vExtra.muted = false;
+                btnMute.innerText = '🔊';
+            }
+            selectLayer(layerDiv);
+        };
+
+        divVolumen.appendChild(btnMute);
+        divVolumen.appendChild(sliderVol);
+        layerDiv.appendChild(divVolumen);
+
+        vExtra.play().catch(() => {
+            vExtra.muted = true;
+            vExtra.play();
+        });
+
+        let renderingVideo = true;
+        function processVideoFrame() {
+            if (!renderingVideo || !document.contains(layerDiv)) return;
+            if (vExtra.readyState >= 2) {
+                canvasExtra.width = vExtra.videoWidth || 450;
+                canvasExtra.height = vExtra.videoHeight || 450;
+                ctxExtra.drawImage(vExtra, 0, 0, canvasExtra.width, canvasExtra.height);
+                aplicarFiltroCromaCanvas(ctxExtra, canvasExtra.width, canvasExtra.height);
+            }
+            requestAnimationFrame(processVideoFrame);
+        }
+        vExtra.addEventListener('loadeddata', processVideoFrame);
+        layerDiv.appendChild(closeBtn);
+        layerDiv.appendChild(canvasExtra);
+    }
+
+    capaEfectoContainer.appendChild(layerDiv);
+    selectLayer(layerDiv);
+    makeInteractableLayer(layerDiv);
+}
+
+function makeInteractableLayer(element) {
+    let isDraggingLayer = false;
+    let startXLayer, startYLayer, initialLeft, initialTop;
+    let initialPinchDistance = null;
+    let initialScale = 1;
+
+    element.addEventListener('click', (e) => { e.stopPropagation(); selectLayer(element); });
+    element.addEventListener('touchstart', handleStart, {passive: false});
+    element.addEventListener('mousedown', handleStart);
+
+    function handleStart(e) {
+        selectLayer(element);
+        if (e.touches && e.touches.length === 2) {
+            if (!esSuperUsuario) return;
+            isDraggingLayer = false;
+            initialPinchDistance = calcularDistanciaTactil(e.touches[0], e.touches[1]);
+            initialScale = parseFloat(element.dataset.scale);
+        } else {
+            isDraggingLayer = true;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            startXLayer = clientX; startYLayer = clientY;
+            initialLeft = element.offsetLeft; initialTop = element.offsetTop;
+        }
+        document.addEventListener('touchmove', handleMove, {passive: false});
+        document.addEventListener('mousemove', handleMove);
+        document.addEventListener('touchend', handleEnd);
+        document.addEventListener('mouseup', handleEnd);
+    }
+
+    function handleMove(e) {
+        if (e.touches && e.touches.length === 2 && initialPinchDistance) {
+            e.preventDefault();
+            const currentDistance = calcularDistanciaTactil(e.touches[0], e.touches[1]);
+            let newScale = Math.min(Math.max(0.05, initialScale * (currentDistance / initialPinchDistance)), 4.0);
+            element.dataset.scale = newScale;
+            element.style.width = (parseFloat(element.dataset.baseWidth) * newScale) + 'px';
+        } else if (isDraggingLayer) {
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            element.style.left = (initialLeft + (clientX - startXLayer)) + 'px';
+            element.style.top = (initialTop + (clientY - startYLayer)) + 'px';
+        }
+    }
+
+    function handleEnd(e) {
+        isDraggingLayer = false;
+        if (e.touches && e.touches.length < 2) initialPinchDistance = null;
+    }
+}
+
+function mostrarNotificacionFlotante(texto) {
+    let notif = document.getElementById('notif-guardado-exitoso');
+    if (!notif) {
+        notif = document.createElement('div');
+        notif.id = 'notif-guardado-exitoso';
+        notif.style.cssText = "position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#10b981; color:#000; padding:12px 24px; border-radius:10px; z-index:999999; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.5); font-size:14px; text-align:center;";
+        document.body.appendChild(notif);
+    }
+    notif.innerText = texto;
+    notif.style.display = 'block';
+    setTimeout(() => { notif.style.display = 'none'; }, 3500);
+}
+
+btnGrabar.addEventListener('click', () => {
+    forzarDesbloqueoAudio();
+    if (!estaGrabando) { 
+        fragmentosVideo = [];
+        const canvasGrabacion = document.createElement('canvas');
+        canvasGrabacion.width = videoCamara.videoWidth || 1280;
+        canvasGrabacion.height = videoCamara.videoHeight || 720;
+        const ctxGrabacion = canvasGrabacion.getContext('2d');
+
+        const escalaX = canvasGrabacion.width / window.innerWidth;
+        const escalaY = canvasGrabacion.height / window.innerHeight;
+
+        let grabandoActivo = true;
+        
+        function dibujarFrameParaGrabacion() {
+            if (!grabandoActivo) return;
+            const fuenteCamara = modoCamaraIA ? canvasCamaraIA : videoCamara;
+            ctxGrabacion.drawImage(fuenteCamara, 0, 0, canvasGrabacion.width, canvasGrabacion.height);
+            ctxGrabacion.drawImage(canvas, 0, 0, canvasGrabacion.width, canvasGrabacion.height);
+
+            document.querySelectorAll('.chroma-layer-extra').forEach(layer => {
+                const c = layer.querySelector('canvas');
+                if (c) {
+                    const anchoPantallaActual = layer.offsetWidth;
+                    const altoPantallaActual = layer.offsetHeight;
+                    const posXCanvas = layer.offsetLeft * escalaX;
+                    const posYCanvas = layer.offsetTop * escalaY;
+                    const renderW = anchoPantallaActual * escalaX;
+                    const renderH = altoPantallaActual * escalaY;
+
+                    ctxGrabacion.drawImage(c, posXCanvas, posYCanvas, renderW, renderH);
+                }
+            });
+            requestAnimationFrame(dibujarFrameParaGrabacion);
+        }
+        requestAnimationFrame(dibujarFrameParaGrabacion);
+
+        const streamCanvasUnificado = canvasGrabacion.captureStream(30);
+        const tracksCombinados = [...streamCanvasUnificado.getVideoTracks()];
+
+        try {
+            if (audioContextGlobal && masterDestinationNode) {
+                const streamCamara = videoCamara.srcObject;
+                if (streamCamara && streamCamara.getAudioTracks().length > 0) {
+                    if (!micSourceNodeGlobal) {
+                        micSourceNodeGlobal = audioContextGlobal.createMediaStreamSource(streamCamara);
+                        micGainNodeGlobal = audioContextGlobal.createGain();
+                        micGainNodeGlobal.gain.value = 1.0; 
+                        micSourceNodeGlobal.connect(micGainNodeGlobal);
+                        micGainNodeGlobal.connect(masterDestinationNode);
+                    }
+                }
+                if (masterDestinationNode.stream.getAudioTracks().length > 0) {
+                    tracksCombinados.push(masterDestinationNode.stream.getAudioTracks()[0]);
+                }
+            }
+        } catch (err) {}
+
+        const streamFinal = new MediaStream(tracksCombinados);
+        try { mediaRecorder = new MediaRecorder(streamFinal, { mimeType: 'video/webm; codecs=vp9,opus' }); } 
+        catch (e) { mediaRecorder = new MediaRecorder(streamFinal); }
+
+        mediaRecorder.ondataavailable = (event) => { if (event.data && event.data.size > 0) fragmentosVideo.push(event.data); };
+        mediaRecorder.onstop = () => {
+            grabandoActivo = false;
+            const blob = new Blob(fragmentosVideo, { type: 'video/webm' });
+            const urlBlob = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = urlBlob;
+            a.download = `ChromaCam_NegroEsmeralda_${Date.now()}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { 
+                document.body.removeChild(a); 
+                window.URL.revokeObjectURL(urlBlob); 
+                mostrarNotificacionFlotante("✨ ¡Video guardado con éxito!");
+            }, 100);
+        };
+
+        mediaRecorder.start();
+        estaGrabando = true;
+        btnGrabar.classList.add('grabando');
+    } else { 
+        if (mediaRecorder) mediaRecorder.stop();
+        estaGrabando = false; 
+        btnGrabar.classList.remove('grabando'); 
+    }
+});
+
+btnColor.addEventListener('click', (e) => {
+    e.stopPropagation();
+    forzarDesbloqueoAudio();
+    menuColores.style.display = menuColores.style.display === 'flex' ? 'none' : 'flex';
+});
+
+opcionesColor.forEach(opcion => {
+    opcion.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const colorSeleccionado = e.target.getAttribute('data-color');
+        colorFiltro = colorSeleccionado;
+        
+        btnColor.className = "croma-" + colorSeleccionado;
+        btnColor.innerHTML = '';
+
+        if (colorSeleccionado === 'verde') {
+            labelSensibilidad.innerText = "Sensibilidad Verde:";
+            panelSensibilidad.style.display = 'flex';
+        } else if (colorSeleccionado === 'azul') {
+            labelSensibilidad.innerText = "Sensibilidad Azul:";
+            panelSensibilidad.style.display = 'flex';
+        } else if (colorSeleccionado === 'blanco') {
+            labelSensibilidad.innerText = "Sensibilidad Blanco:";
+            panelSensibilidad.style.display = 'flex';
+        } else if (colorSeleccionado === 'negro') {
+            labelSensibilidad.innerText = "Sensibilidad Negro:";
+            panelSensibilidad.style.display = 'flex';
+        } else if (colorSeleccionado === 'transparente') {
+            btnColor.innerHTML = '🚫';
+            panelSensibilidad.style.display = 'none'; 
+        }
+
+        menuColores.style.display = 'none';
+        document.querySelectorAll('.chroma-layer-extra').forEach(l => { if (l.reprocessChroma) l.reprocessChroma(); });
+    });
+});
+
+async function verificarAccesoSuperusuario(e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    
+    const emailIngresado = inputEmailUsuario.value.trim().toLowerCase();
+    
+    if (!emailIngresado) {
+        mensajeError.innerText = "Por favor ingresa tu correo electrónico.";
+        return;
+    }
+
+    if (!esCorreoDepuracionInmediata(emailIngresado) && !esVentanaHabilitadaParaTesters()) {
+        mensajeError.innerText = "La actualización para testers se habilita mañana a partir de las 6:00 AM.";
+        return;
+    }
+    
+    correoActualUsuario = emailIngresado;
+    localStorage.setItem('chroma_ultimo_correo', emailIngresado);
+
+    mensajeError.innerText = "";
+    await inicializarIndexedDB();
+    pantallaInicio.style.display = 'none';
+    panelControles.style.display = 'flex';
+    document.getElementById('panel-controles-izq').style.display = 'flex';
+    btnColor.style.display = 'flex';
+    activarPantallaCompletaInmersiva();
+    forzarDesbloqueoAudio();
+
+    btnColor.className = "croma-verde";
+    btnColor.innerHTML = '';
+
+    if (SUPER_USUARIOS.includes(emailIngresado)) {
+        const deviceIdActual = obtenerDispositivoId();
+        const dispositivosAutorizadosKey = `auth_devs_${emailIngresado}`;
+        let dispositivosGuardados = JSON.parse(localStorage.getItem(dispositivosAutorizadosKey) || "[]");
+
+        if (dispositivosGuardados.includes(deviceIdActual)) {
+            esSuperUsuario = true;
+            lanzarAppDespuesDeInicio();
+        } else {
+            modal2fa.style.display = 'flex';
+            btnAprobarDispositivo.onclick = () => {
+                dispositivosGuardados.push(deviceIdActual);
+                localStorage.setItem(dispositivosAutorizadosKey, JSON.stringify(dispositivosGuardados));
+                modal2fa.style.display = 'none';
+                esSuperUsuario = true;
+                lanzarAppDespuesDeInicio();
+            };
+            btnRechazarDispositivo.onclick = () => {
+                modal2fa.style.display = 'none';
+                esSuperUsuario = false;
+                lanzarAppDespuesDeInicio();
+            };
+        }
+    } else {
+        esSuperUsuario = false;
+        lanzarAppDespuesDeInicio();
+    }
+}
+
+async function iniciarCamara(deviceIdEspecifico = null) {
+    if (videoCamara.srcObject) {
+        videoCamara.srcObject.getTracks().forEach(track => track.stop());
+    }
+    let restriccionesVideo = deviceIdEspecifico ? 
+        { deviceId: { exact: deviceIdEspecifico }, width: { ideal: 1920 }, height: { ideal: 1080 } } : 
+        { facingMode: (listaCamaras.length > 0 && indiceCamaraActual % 2 !== 0) ? "environment" : "user", width: { ideal: 1920 }, height: { ideal: 1080 } };
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: restriccionesVideo, audio: true });
+        videoCamara.srcObject = stream;
+        await videoCamara.play();
+        trackCamaraActual = stream.getVideoTracks()[0];
+        if (trackCamaraActual && typeof trackCamaraActual.getCapabilities === 'function') {
+            const capabilities = trackCamaraActual.getCapabilities();
+            if ('zoom' in capabilities) {
+                zoomCamaraSoportadoNativo = true;
+                minZoomCamara = capabilities.zoom.min || 1;
+                maxZoomCamara = capabilities.zoom.max || 1;
+                zoomCamaraActual = capabilities.zoom.step ? capabilities.zoom.min : 1;
+            }
+        }
+    } catch (err) {
+        try {
+            const streamFallback = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            videoCamara.srcObject = streamFallback;
+            await videoCamara.play();
+        } catch (e2) { mensajeError.innerText = "Error crítico de cámara: " + e2.message; }
+    }
+}
+
+async function detectarDispositivosCamara() {
+    try {
+        const dispositivos = await navigator.mediaDevices.enumerateDevices();
+        listaCamaras = dispositivos.filter(d => d.kind === 'videoinput');
+    } catch (e) {}
+}
+
+btnCambiarCamara.addEventListener('click', async () => {
+    await detectarDispositivosCamara();
+    if (listaCamaras.length > 1) {
+        indiceCamaraActual = (indiceCamaraActual + 1) % listaCamaras.length;
+        await iniciarCamara(listaCamaras[indiceCamaraActual].deviceId);
+    } else {
+        await iniciarCamara();
+    }
+});
+
+async function lanzarAppDespuesDeInicio() {
+    try {
+        await inicializarIndexedDB();
+        await detectarDispositivosCamara();
+        await iniciarCamara();
+        actualizarListaCheckboxes();
+        if (esSuperUsuario && capaEfectoContainer.children.length <= 1) {
+            addChromaLayerExtra(listaMultimedia[0].archivo, listaMultimedia[0].tipo);
+        }
+    } catch (err) {}
+}
+</script>
 </body>
 </html>
