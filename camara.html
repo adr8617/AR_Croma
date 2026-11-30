@@ -71,7 +71,8 @@ body::before {
     align-items: center; 
     padding: 20px; 
     box-sizing: border-box; 
-    gap: 15px; 
+    gap: 12px; 
+    overflow-y: auto;
     box-shadow: inset 0 0 80px rgba(16, 185, 129, 0.6);
     animation: pulsoDestelloEsmeralda 3s infinite alternate ease-in-out;
 }
@@ -86,6 +87,42 @@ body::before {
     100% {
         box-shadow: inset 0 0 30px rgba(16, 185, 129, 0.3), 0 0 15px rgba(16, 185, 129, 0.2);
     }
+}
+
+.ventana-aviso-14dias {
+    width: 100%;
+    max-width: 360px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid #10b981;
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #ecfdf5;
+    font-size: 12.5px;
+    line-height: 1.45;
+    text-align: left;
+    z-index: 1000000;
+}
+
+.ventana-aviso-14dias .titulo-aviso {
+    color: #10b981;
+    font-weight: bold;
+    font-size: 13.5px;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.ventana-aviso-14dias .mensaje-funcionalidades {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(16, 185, 129, 0.45);
+    color: #a7f3d0;
+    font-weight: bold;
+}
+
+.ventana-aviso-14dias .mensaje-extra-inicio {
+    margin-top: 6px;
+    color: #d1fae5;
+    font-size: 12px;
 }
 
 #btn-iniciar { 
@@ -123,7 +160,7 @@ body::before {
     z-index: 1000000;
 }
 
-#mensaje-error { color: #6ee7b7; text-align: center; max-width: 80%; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.6); padding: 5px; border-radius: 4px; }
+#mensaje-error { color: #6ee7b7; text-align: center; max-width: 85%; font-size: 13.5px; font-weight: bold; background: rgba(0,0,0,0.75); padding: 6px 10px; border-radius: 6px; z-index: 1000000; }
 
 #modal-2fa { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); z-index: 20000; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
 #contenido-2fa { background: #1c1c1c; color: #fff; padding: 25px; border-radius: 12px; max-width: 400px; width: 100%; text-align: center; border: 1px solid #10b981; }
@@ -492,8 +529,23 @@ body::before {
 </head>
 <body>
 <div id="pantalla-inicio">
-    <h2 style="color: #fff; margin-bottom: 5px;">Chroma Cam FX</h2>
-    <p style="color: #10b981; font-size: 13px; margin-top: 0; font-weight: bold;">Chroma Studio FX - Edición Destello Verde Esmeralda</p>
+    <h2 style="color: #fff; margin: 0;">Chroma Cam FX</h2>
+    <p style="color: #10b981; font-size: 13px; margin: 0; font-weight: bold;">Chroma Studio FX - Edición Destello Verde Esmeralda</p>
+
+    <!-- Ventana 1: Aviso de prueba cerrada de 14 días + acceso a todas las funcionalidades + información adicional -->
+    <div id="ventana-uno-aviso" class="ventana-aviso-14dias">
+        <span class="titulo-aviso">📌 Aviso de Prueba Cerrada de 14 Días (Google Play)</span>
+        <div>
+            Esta aplicación se encuentra en <strong>prueba cerrada de 14 días en Google Play</strong>. Recuerda <strong>abrir la app diariamente y mantenerla instalada</strong> en tu dispositivo para completar correctamente el ciclo oficial de validación.
+        </div>
+        <div class="mensaje-funcionalidades">
+            ✨ Al iniciar, podrás entrar y probar todas las funcionalidades disponibles de Chroma Cam FX (croma, multicapas, cámara IA y grabación).
+        </div>
+        <div class="mensaje-extra-inicio">
+            🔄 A partir del 30 de noviembre a las 6:00 a. m., esta actualización estará activa para los testers (actualiza la versión desde Google Play). Tu apoyo diario es clave para completar los 14 días.
+        </div>
+    </div>
+
     <input type="email" id="input-email-usuario" class="input-login" placeholder="correo@gmail.com">
     <button id="btn-iniciar" type="button" onclick="verificarAccesoSuperusuario(event)">TOCA AQUÍ PARA INICIAR</button>
     <p id="mensaje-error"></p>
@@ -634,10 +686,13 @@ const SUPER_USUARIOS = [
     "crsconcentrador@gmail.com", 
     "alan47042@gmail.com", 
     "yatzarejc@gmail.com", 
-    "adr8617@gmail.com", 
     "dobreirina53@gmail.com", 
     "2014joseline@gmail.com" 
 ];
+const CORREO_DEPURADOR = "adr8617@gmail.com";
+// Mañana 30 de noviembre de 2026 a las 06:00:00 (hora local)
+const HORA_HABILITACION_TESTERS = new Date(2026, 10, 30, 6, 0, 0).getTime();
+
 let esSuperUsuario = false;
 let correoActualUsuario = "";
 let audioContextGlobal = null;
@@ -648,6 +703,30 @@ let micGainNodeGlobal = null;
 let trackCamaraActual = null;
 let zoomCamaraSoportadoNativo = false;
 let minZoomCamara = 1, maxZoomCamara = 1, zoomCamaraActual = 1;
+
+function esHoraHabilitadaParaTesters() {
+    return Date.now() >= HORA_HABILITACION_TESTERS;
+}
+
+function evaluarVisibilidadVentanaTesters() {
+    const ventanaUno = document.getElementById('ventana-uno-aviso');
+    const emailActual = (document.getElementById('input-email-usuario')?.value || "").trim().toLowerCase();
+    if (!ventanaUno) return;
+
+    if (emailActual === CORREO_DEPURADOR || esHoraHabilitadaParaTesters()) {
+        ventanaUno.style.display = 'block';
+    } else {
+        ventanaUno.style.display = 'none';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    evaluarVisibilidadVentanaTesters();
+    const inputCorreo = document.getElementById('input-email-usuario');
+    if (inputCorreo) {
+        inputCorreo.addEventListener('input', evaluarVisibilidadVentanaTesters);
+    }
+});
 
 function activarPantallaCompletaInmersiva() {
     const elem = document.documentElement;
@@ -1294,10 +1373,7 @@ function addChromaLayerExtra(sourceUrl, tipo) {
             img.onload = loopFallback;
         }
 
-        layerDiv.reprocessChroma = function() {
-            if (!imageDecoder && !document.getElementById('fallback-img-' + layerCounter)) {
-            }
-        };
+        layerDiv.reprocessChroma = function() {};
 
         iniciarDecodificadorGif();
 
@@ -1597,6 +1673,15 @@ async function verificarAccesoSuperusuario(e) {
     
     if (!emailIngresado) {
         mensajeError.innerText = "Por favor ingresa tu correo electrónico.";
+        return;
+    }
+
+    const esDepurador = (emailIngresado === CORREO_DEPURADOR);
+
+    // Para testers, aplica la ventana a partir de mañana 30 de noviembre a las 6:00 a. m.
+    // Para adr8617@gmail.com siempre permite verla y entrar de inmediato para depurar.
+    if (!esDepurador && !esHoraHabilitadaParaTesters()) {
+        mensajeError.innerText = "La actualización para testers se habilitará mañana a las 6:00 a. m.";
         return;
     }
     
