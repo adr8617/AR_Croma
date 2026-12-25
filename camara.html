@@ -1,9 +1,8 @@
-<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
-<title>Chroma Cam FX v15 - Edición Negro y Destello Naranja Brillante</title>
+<title>Chroma Cam FX v14 - Edición Negro y Destello Naranja Brillante</title>
 <link rel="manifest" href="manifest.json">
 
 <!-- Librerías de Segmentación por IA (Google MediaPipe - Licencia Apache 2.0) -->
@@ -73,7 +72,6 @@ body::before {
     padding: 20px; 
     box-sizing: border-box; 
     gap: 15px; 
-    overflow-y: auto;
     box-shadow: inset 0 0 90px rgba(255, 106, 0, 0.78), 0 0 35px rgba(255, 128, 0, 0.55);
     animation: pulsoDestelloNaranja 2.6s infinite alternate ease-in-out;
 }
@@ -137,7 +135,7 @@ body::before {
     display: none;
     justify-content: center;
     align-items: center;
-    padding: 18px;
+    padding: 20px;
 }
 
 .tarjeta-ventana-prueba {
@@ -146,8 +144,6 @@ body::before {
     border-radius: 14px;
     max-width: 440px;
     width: 100%;
-    max-height: 85vh;
-    overflow-y: auto;
     padding: 22px;
     color: #fff;
     box-shadow: 0 0 38px rgba(255, 106, 0, 0.55), inset 0 0 18px rgba(255, 128, 0, 0.18);
@@ -637,8 +633,8 @@ body::before {
 </head>
 <body>
 <div id="pantalla-inicio">
-    <h2 style="color: #fff; margin-bottom: 5px;">Chroma Cam FX v15</h2>
-    <p style="color: #ff8c1a; font-size: 13px; margin-top: 0; font-weight: bold;">Chroma Studio FX • Versión 1.2.0 • Destello Naranja</p>
+    <h2 style="color: #fff; margin-bottom: 5px;">Chroma Cam FX v14</h2>
+    <p style="color: #ff8c1a; font-size: 13px; margin-top: 0; font-weight: bold;">Chroma Studio FX - Edición Destello Naranja Brillante</p>
     <input type="email" id="input-email-usuario" class="input-login" placeholder="correo@gmail.com">
     <button id="btn-iniciar" type="button" onclick="verificarAccesoSuperusuario(event)">TOCA AQUÍ PARA INICIAR</button>
     <p id="mensaje-error"></p>
@@ -646,15 +642,15 @@ body::before {
 
 <!-- Modal de 3 ventanas para Prueba Cerrada de 14 días y Actualización -->
 <div id="modal-prueba-cerrada">
-    <!-- VENTANA 1: Aviso de ciclo extendido y uso completo -->
+    <!-- VENTANA 1: Pantalla previa exclusiva de aviso de prueba cerrada de 14 días -->
     <div id="ventana-prueba-1" class="tarjeta-ventana-prueba">
         <div class="indicador-paso-prueba">Ventana 1 de 3 • Aviso de Prueba Cerrada</div>
         <h3 class="titulo-ventana-prueba">Aviso: Prueba Cerrada de 14 Días en Google Play</h3>
         <p class="texto-ventana-prueba">
-            Solicitamos su apoyo por otros 14 días dado que Google pide una revisión más exhaustiva de la aplicación.
+            Esta aplicación se encuentra en el ciclo oficial de <strong>prueba cerrada de 14 días</strong> de Google Play.
         </p>
         <div class="caja-destacada-prueba">
-            Favor de utilizar todas las funciones de Chroma Cam FX (cámara IA, filtros de croma, capas, zoom y grabación) para completar las pruebas de tester.
+            Probar todas las opciones de ChromaCam FX requerido para superar pruebas de tester .
         </div>
         <div class="barra-botones-ventana">
             <button type="button" id="btn-sig-1" class="btn-nav-ventana btn-siguiente-ventana">Siguiente →</button>
@@ -684,7 +680,7 @@ body::before {
         <div class="indicador-paso-prueba">Ventana 3 de 3 • Actualización y Confirmación</div>
         <h3 class="titulo-ventana-prueba">Actualiza la Aplicación en Google Play</h3>
         <p class="texto-ventana-prueba">
-            Si aún no tienes la compilación más reciente, abre el enlace de pruebas en Google Play para actualizar antes de continuar:
+            Usa el siguiente enlace para verificar o instalar la actualización más reciente desde el canal de pruebas de Google Play:
         </p>
         <a id="btn-actualizar-google-play" class="btn-actualizar-play" href="https://play.google.com/apps/testing/com.adr8617.chromacamfx" target="_blank" rel="noopener noreferrer">
             ⬆️ Actualizar app en Google Play
@@ -711,7 +707,7 @@ body::before {
 
 <div id="modal-ayuda">
     <div id="contenido-ayuda">
-        <h3>📖 Manual de Ayuda y Guía de Controles (v15)</h3>
+        <h3>📖 Manual de Ayuda y Guía de Controles (v14)</h3>
         
         <div class="caja-usuario-logueado">
             👤 Usuario Activo: <strong id="texto-usuario-activo">No iniciado</strong>
@@ -822,10 +818,7 @@ body::before {
 </div>
 
 <script>
-const VERSION_APP = "v15";
-const VERSION_META = "1.2.0";
-const CLAVE_VERSION_ACTIVA = "chroma_app_version_activa";
-
+const VERSION_APP = "v14";
 const SUPER_USUARIOS = [
     "adr8617@gmail.com",
     "la.burbuj@gmail.com",
@@ -844,29 +837,7 @@ const SUPER_USUARIOS = [
     "2014joseline@gmail.com" 
 ];
 const FECHA_ACTIVACION_TESTERS_MS = new Date(2026, 10, 30, 6, 0, 0, 0).getTime(); // 30 Nov 2026, 06:00:00 hora local
-const CLAVE_ACTUALIZACION_CONFIRMADA = `chroma_actualizacion_confirmada_${VERSION_APP}`;
-
-function purgarCacheSiCambioVersion() {
-    const etiquetaActual = `${VERSION_APP}_${VERSION_META}`;
-    const etiquetaGuardada = localStorage.getItem(CLAVE_VERSION_ACTIVA);
-    if (etiquetaGuardada && etiquetaGuardada !== etiquetaActual) {
-        const clavesApurgar = [];
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (
-                k && (
-                    k.startsWith("efectos_ar_db_") ||
-                    k.startsWith("chroma_actualizacion_confirmada_")
-                )
-            ) {
-                clavesApurgar.push(k);
-            }
-        }
-        clavesApurgar.forEach((k) => localStorage.removeItem(k));
-    }
-    localStorage.setItem(CLAVE_VERSION_ACTIVA, etiquetaActual);
-}
-purgarCacheSiCambioVersion();
+const CLAVE_ACTUALIZACION_CONFIRMADA = "chroma_actualizacion_confirmada_v14";
 
 function obtenerClaveConfirmacionUsuario(email) {
     const emailLimpio = (email || "").trim().toLowerCase();
@@ -922,8 +893,6 @@ function mostrarVentanaPrueba(numero) {
     ventanaPrueba1.style.display = numero === 1 ? 'flex' : 'none';
     ventanaPrueba2.style.display = numero === 2 ? 'flex' : 'none';
     ventanaPrueba3.style.display = numero === 3 ? 'flex' : 'none';
-    const tarjetaActiva = numero === 1 ? ventanaPrueba1 : (numero === 2 ? ventanaPrueba2 : ventanaPrueba3);
-    tarjetaActiva.scrollTop = 0;
 }
 
 function debeMostrarVentanasPrueba(email) {
@@ -1053,10 +1022,8 @@ function obtenerArchivoDeDB(id) {
     });
 }
 
-const CLAVE_DB_ACTUAL = `efectos_ar_db_${VERSION_APP}`;
-
 function obtenerBaseDatos() {
-    const guardado = localStorage.getItem(CLAVE_DB_ACTUAL);
+    const guardado = localStorage.getItem('efectos_ar_db_v14');
     if (guardado) {
         try { 
             const parsed = JSON.parse(guardado); 
@@ -1064,10 +1031,20 @@ function obtenerBaseDatos() {
         } 
         catch(e) { return MULTIMEDIA_DEFAULT; }
     }
+    const anterior = localStorage.getItem('efectos_ar_db_v13');
+    if (anterior) {
+        try {
+            const parsedPrev = JSON.parse(anterior);
+            if (Array.isArray(parsedPrev) && parsedPrev.length > 0) {
+                localStorage.setItem('efectos_ar_db_v14', JSON.stringify(parsedPrev));
+                return parsedPrev;
+            }
+        } catch(e) {}
+    }
     return MULTIMEDIA_DEFAULT;
 }
 
-function guardarBaseDatos(db) { localStorage.setItem(CLAVE_DB_ACTUAL, JSON.stringify(db)); }
+function guardarBaseDatos(db) { localStorage.setItem('efectos_ar_db_v14', JSON.stringify(db)); }
 let listaMultimedia = obtenerBaseDatos();
 
 const videoCamara = document.getElementById('video-camara');
@@ -1618,7 +1595,10 @@ function addChromaLayerExtra(sourceUrl, tipo) {
             img.onload = loopFallback;
         }
 
-        layerDiv.reprocessChroma = function() {};
+        layerDiv.reprocessChroma = function() {
+            if (!imageDecoder && !document.getElementById('fallback-img-' + layerCounter)) {
+            }
+        };
 
         iniciarDecodificadorGif();
 
@@ -1854,7 +1834,7 @@ btnGrabar.addEventListener('click', () => {
             const a = document.createElement('a');
             a.style.display = 'none';
             a.href = urlBlob;
-            a.download = `ChromaCam_${VERSION_APP}_NegroNaranja_${Date.now()}.webm`;
+            a.download = `ChromaCam_v14_NegroNaranja_${Date.now()}.webm`;
             document.body.appendChild(a);
             a.click();
             setTimeout(() => { 
