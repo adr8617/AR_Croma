@@ -9,6 +9,8 @@
   "start_url": "/AR_Croma/camara.html",
   "theme_color": "#ffffff",
   "id": "com.adr8617.chromacamfx",
+  "description":
+  "efectos Croma en tu camara", 
   "icons": [
     {
       "src": "launchericon-192x192.png",
